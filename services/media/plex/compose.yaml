@@ -7,6 +7,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
+      - TZ=America/Vancouver
       # - VERSION=docker
       # - PLEX_CLAIM=${PLEX_CLAIM}
     volumes:
@@ -17,6 +18,21 @@ services:
       - /media/movies:/movies
       - /media/music:/music
       - /media/music-yt:/music-yt
+      # Alternative to the tmpfs below: disk-backed transcode dir
+      # - /mnt/plex-transcode:/transcode
+    tmpfs:
+      - /transcode:size=4g,uid=1000,gid=1000,mode=1777
+    # Intel UHD 630 iGPU (QuickSync) for hardware transcoding
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add:
+      - "105"            # REPLACE: output of  getent group render | cut -d: -f3
+    # Cap memory so a runaway transcode can't take down the host
+    mem_limit: 8g        # includes the 4g tmpfs
+    mem_reservation: 2g
+    memswap_limit: 8g    # same as mem_limit = no swap for this container
+    oom_score_adj: 500
+    pids_limit: 1024
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:32400/identity"]
