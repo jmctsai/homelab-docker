@@ -1,7 +1,7 @@
 ---
 services:
   whisparr:
-    image: ghcr.io/hotio/whisparr:v3
+    image: ghcr.io/whisparr/whisparr:v5-develop
     container_name: whisparr
     environment:
       - PUID=1000
