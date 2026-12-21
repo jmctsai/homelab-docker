@@ -13,3 +13,9 @@ services:
       - PGID=1000 #Set GID
       - DISABLE_BUILTIN_AUTH=false #Set to true ONLY if you are using another auth provider (Authelia, Authentik, etc)
       - TZ=America/Vancouver
+      - TRUST_PROXY_HEADERS=true
+      - PROXY_FIX_X_FOR=1
+      - PROXY_FIX_X_PROTO=1
+      - PROXY_FIX_X_HOST=1
+      - PROXY_FIX_X_PORT=1
+      - PROXY_FIX_X_PREFIX=1
