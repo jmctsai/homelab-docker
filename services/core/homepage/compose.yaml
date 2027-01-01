@@ -7,6 +7,6 @@ services:
       - 3000:3000
     env_file: .env # use .env
     volumes:
-      - ./config:/config
+      - /opt/appdata/homepage/config:/config
       # - /var/run/docker.sock:/var/run/docker.sock # pass local proxy
 networks: {}
