@@ -10,7 +10,7 @@ services:
       - TZ=America/Vancouver
       - WEBUI_PORTS=6969/tcp
     volumes:
-      - ./config:/config
+      - /opt/appdata/whisparr/config:/config
       - /media/downloads:/downloads
       - /media/j/whisparr:/whisparr
     ports:
