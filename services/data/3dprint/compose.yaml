@@ -5,7 +5,7 @@ services:
     user: "1000:1000"
     volumes:
       - type: bind
-        source: ./data/spoolman
+        source: /opt/appdata/3dprint/data/spoolman
         target: /home/app/.local/share/spoolman
     ports:
       - "7912:8000"
@@ -18,7 +18,7 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./data:/app/data
+      - /opt/appdata/3dprint/data:/app/data
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/healthz"]

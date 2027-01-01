@@ -34,13 +34,13 @@ services:
     container_name: paperless-ngx-redis
     restart: unless-stopped
     volumes:
-      - ./data/broker/redisdata:/data
+      - /opt/appdata/paperless-ngx/data/broker/redisdata:/data
   db:
     image: docker.io/library/postgres:18
     container_name: paperless-ngx-postgres
     restart: unless-stopped
     volumes:
-      - ./data/db/pgdata:/var/lib/postgresql
+      - /opt/appdata/paperless-ngx/data/db/pgdata:/var/lib/postgresql
     environment:
       POSTGRES_DB: paperless
       POSTGRES_USER: paperless
@@ -57,10 +57,10 @@ services:
     ports:
       - 8000:8000
     volumes:
-      - ./data/webserver/data:/usr/src/paperless/data
-      - ./data/webserver/media:/usr/src/paperless/media
-      - ./data/export:/usr/src/paperless/export
-      - ./data/consume:/usr/src/paperless/consume
+      - /opt/appdata/paperless-ngx/data/webserver/data:/usr/src/paperless/data
+      - /opt/appdata/paperless-ngx/data/webserver/media:/usr/src/paperless/media
+      - /opt/appdata/paperless-ngx/data/export:/usr/src/paperless/export
+      - /opt/appdata/paperless-ngx/data/consume:/usr/src/paperless/consume
     env_file: docker-compose.env
     environment:
       PAPERLESS_REDIS: redis://broker:6379
