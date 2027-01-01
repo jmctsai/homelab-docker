@@ -10,7 +10,7 @@ services:
       - DOCKER_MODS=ghcr.io/gilbn/theme.park:prowlarr
       - TP_THEME=dracula
     volumes:
-      - ./config:/config
-      - /docker/prowlarr/backups:/backups
+      - /opt/appdata/prowlarr/config:/config
+      - /opt/appdata/prowlarr/backups:/backups
     ports:
       - 9696:9696

@@ -10,8 +10,8 @@ services:
       - DOCKER_MODS=ghcr.io/gilbn/theme.park:sonarr
       - TP_THEME=dracula
     volumes:
-      - ./config:/config
-      - /docker/sonarr/backups:/backups
+      - /opt/appdata/sonarr/config:/config
+      - /opt/appdata/sonarr/backups:/backups
       - /media/downloads:/downloads
       - /media/shows:/shows
       - /media/anime:/anime

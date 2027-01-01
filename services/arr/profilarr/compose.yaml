@@ -6,7 +6,7 @@ services:
     ports:
       - "6868:6868"
     volumes:
-      - ./config:/config
+      - /opt/appdata/profilarr/config:/config
     environment:
       - PUID=1000
       - PGID=1000
