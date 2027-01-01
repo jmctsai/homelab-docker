@@ -11,7 +11,7 @@ services:
       # - VERSION=docker
       # - PLEX_CLAIM=${PLEX_CLAIM}
     volumes:
-      - ./conf:/config
+      - /opt/appdata/plex/conf:/config
         #- /docker/plex/conf:/config
       - /media/shows:/shows
       - /media/anime:/anime

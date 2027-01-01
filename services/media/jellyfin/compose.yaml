@@ -8,8 +8,8 @@ services:
       - 8096:8096/tcp
       - 7359:7359/udp
     volumes:
-      - ./config:/config
-      - ./cache:/cache
+      - /opt/appdata/jellyfin/config:/config
+      - /opt/appdata/jellyfin/cache:/cache
       - /media:/media:ro
     devices:
       - /dev/dri:/dev/dri
