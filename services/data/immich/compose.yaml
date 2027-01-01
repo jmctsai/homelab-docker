@@ -9,7 +9,7 @@ services:
     #   service: cpu # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
     volumes:
       - ${UPLOAD_LOCATION}:/usr/src/app/upload
-      - ./cache:/cache
+      - /opt/appdata/immich/cache:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
