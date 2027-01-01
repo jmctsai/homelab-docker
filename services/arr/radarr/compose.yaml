@@ -10,7 +10,7 @@ services:
       - DOCKER_MODS=ghcr.io/gilbn/theme.park:radarr
       - TP_THEME=dracula
     volumes:
-      - ./config:/config
+      - /opt/appdata/radarr/config:/config
       - /docker/radarr/backups:/backups
       - /media/downloads:/downloads
       - /media/movies:/movies

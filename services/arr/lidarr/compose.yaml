@@ -11,7 +11,7 @@ services:
       - DOCKER_MODS=ghcr.io/gilbn/theme.park:lidarr
       - TP_THEME=dracula
     volumes:
-      - ./config:/config
+      - /opt/appdata/lidarr/config:/config
       - /docker/lidarr/backups:/backups
       - /media/downloads:/downloads
       - /media/music:/music
@@ -31,8 +31,8 @@ services:
       - "40300:50300"
       - "5031:5031"
     volumes:
-      - ./slskd/app/:/app
-      - ./slskd/config:/config
+      - /opt/appdata/lidarr/slskd/app/:/app
+      - /opt/appdata/lidarr/slskd/config:/config
       - /media/downloads/soulseek:/downloads/soulseek
       - /media/downloads/soulseek/incomplete:/downloads/soulseek/incomplete
       # Remember: Add Remote Path Mapping in Lidarr Download Client:

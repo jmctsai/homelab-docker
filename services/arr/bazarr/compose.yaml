@@ -10,7 +10,7 @@ services:
       - DOCKER_MODS=ghcr.io/gilbn/theme.park:bazarr
       - TP_THEME=dracula
     volumes:
-      - ./config:/config
+      - /opt/appdata/bazarr/config:/config
       - /docker/bazarr/backups:/backups
       - /media/movies:/movies
       - /media/shows:/shows

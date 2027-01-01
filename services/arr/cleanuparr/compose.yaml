@@ -13,7 +13,7 @@ services:
       - UMASK=022
       - TZ=America/Vancouver
     volumes:
-      - ./config:/config
+      - /opt/appdata/cleanuparr/config:/config
       - /downloads:/downloads
 
     # Health check configuration

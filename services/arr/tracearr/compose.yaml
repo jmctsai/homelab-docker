@@ -48,7 +48,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - ./tracearr_backups:/data/backup
+      - /opt/appdata/tracearr/tracearr_backups:/data/backup
     restart: unless-stopped
     networks:
       - tracearr-network
@@ -71,7 +71,7 @@ services:
       - POSTGRES_DB=tracearr
       - TS_BOOT_ALLOW_ROOT_VOLUME=true
     volumes:
-      - ./timescale_data:/home/postgres/pgdata/data
+      - /opt/appdata/tracearr/timescale_data:/home/postgres/pgdata/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tracearr"]
       interval: 10s
@@ -86,7 +86,7 @@ services:
     container_name: tracearr-redis
     command: redis-server --appendonly yes
     volumes:
-      - ./redis_data:/data
+      - /opt/appdata/tracearr/redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
