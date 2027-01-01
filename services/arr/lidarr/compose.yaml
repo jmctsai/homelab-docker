@@ -8,7 +8,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=America/Vancouver
-      - DOCKER_MODS=ghcr.io/gilbn/theme.park:lidarr
+      - DOCKER_MODS=ghcr.io/themepark-dev/theme.park:lidarr
       - TP_THEME=dracula
     volumes:
       - /opt/appdata/lidarr/config:/config
