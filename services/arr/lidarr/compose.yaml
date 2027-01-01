@@ -12,7 +12,7 @@ services:
       - TP_THEME=dracula
     volumes:
       - /opt/appdata/lidarr/config:/config
-      - /docker/lidarr/backups:/backups
+      - /opt/appdata/lidarr/backups:/backups
       - /media/downloads:/downloads
       - /media/music:/music
     ports:

@@ -11,7 +11,7 @@ services:
       - TP_THEME=dracula
     volumes:
       - /opt/appdata/sonarr/config:/config
-      - /docker/sonarr/backups:/backups
+      - /opt/appdata/sonarr/backups:/backups
       - /media/downloads:/downloads
       - /media/shows:/shows
       - /media/anime:/anime

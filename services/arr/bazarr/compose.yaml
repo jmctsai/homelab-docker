@@ -11,7 +11,7 @@ services:
       - TP_THEME=dracula
     volumes:
       - /opt/appdata/bazarr/config:/config
-      - /docker/bazarr/backups:/backups
+      - /opt/appdata/bazarr/backups:/backups
       - /media/movies:/movies
       - /media/shows:/shows
       - /media/anime:/anime

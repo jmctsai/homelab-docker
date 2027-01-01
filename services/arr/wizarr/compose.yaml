@@ -7,7 +7,7 @@ services:
     ports:
       - 5690:5690
     volumes:
-      - /docker/wizarr/data:/data
+      - /opt/appdata/wizarr/data:/data
     environment:
       - PUID=1000 #Set UID
       - PGID=1000 #Set GID

@@ -11,7 +11,7 @@ services:
       - TP_THEME=dracula
     volumes:
       - /opt/appdata/radarr/config:/config
-      - /docker/radarr/backups:/backups
+      - /opt/appdata/radarr/backups:/backups
       - /media/downloads:/downloads
       - /media/movies:/movies
     ports:
