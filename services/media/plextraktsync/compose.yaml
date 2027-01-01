@@ -17,7 +17,7 @@ services:
     container_name: plextraktsync
     restart: on-failure:2
     volumes:
-      - ./config:/app/config
+      - /opt/appdata/plextraktsync/config:/app/config
     environment:
       - PUID=1000
       - PGID=1000
