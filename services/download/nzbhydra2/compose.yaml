@@ -8,7 +8,7 @@ services:
       - PGID=1000
       - TZ=America/Vancouver
     volumes:
-      - /docker/nzbhydra2/conf:/config
+      - /opt/appdata/nzbhydra2/conf:/config
       - /media/downloads:/downloads
     ports:
       - 5076:5076
