@@ -54,6 +54,10 @@ depends_on:
 name: isponsorblocktv
 context: default
 working_dir: deployments/isponsorblocktv
+---
+name: tautulli
+context: default
+working_dir: deployments/tautulli
 
 ---
 # ======================================================================
