@@ -19,6 +19,8 @@ services:
       # Docker contexts and a dedicated SSH key for the other hosts.
       - /opt/appdata/doco-cd/docker:/root/.docker:ro
       - /opt/appdata/doco-cd/ssh:/root/.ssh:ro
+      # Settings and secrets for the apps, not in Git. Used by env_files in .doco-cd.yaml.
+      - /opt/appdata/doco-cd/env:/env:ro
     cap_drop:
       - ALL
     security_opt:
