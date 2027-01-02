@@ -11,7 +11,7 @@
 
 # doco-cd itself. The name must stay "doco-cd".
 name: doco-cd
-working_dir: bootstrap/doco-cd
+working_dir: bootstrap
 remove_orphans: false
 prune_images: false
 ---

@@ -71,4 +71,4 @@ Thumbs.db
 # Track the doco-cd deploy config
 # -------------------------
 !/.doco-cd.yaml
-!/bootstrap/**/*.sh
+!/bootstrap/*.sh

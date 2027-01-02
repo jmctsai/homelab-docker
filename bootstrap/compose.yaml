@@ -1,5 +1,7 @@
 # GitOps deployments. Runs only on core, for all managed stacks.
 # It also deploys itself: change this file in Git, do not start it by hand.
+name: doco-cd # must match .doco-cd.yaml
+
 services:
   doco-cd:
     # Pinned by tag + digest. Update both together.

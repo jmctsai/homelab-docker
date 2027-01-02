@@ -9,7 +9,7 @@ back up app data.
 |---|---|
 | `services/<group>/<app>/compose.yaml` | Apps started by hand with `just` |
 | `deployments/<app>/compose.yaml` | Apps deployed by doco-cd |
-| `bootstrap/doco-cd/` | doco-cd itself, and the script that installs it once |
+| `bootstrap/` | doco-cd itself, and the script that installs it once |
 | `.doco-cd.yaml` | What doco-cd deploys, and to which host |
 | `justfile`, `just/` | Commands for managing services and backups |
 | `scripts/` | Host setup, NAS mounts and backups |
