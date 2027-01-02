@@ -1,4 +1,4 @@
-# The Beszel agent, for every host. The hub is deployments/beszel-server.
+# The Beszel agent, for every host. The hub is deployments/beszel-hub.
 # The values come from env_files in .doco-cd.yaml.
 services:
   beszel-agent:
