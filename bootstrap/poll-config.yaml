@@ -1,0 +1,5 @@
+# What doco-cd watches. It reads .doco-cd.yaml from the root of this repo.
+# The repo is public, so no Git token is needed.
+- url: https://github.com/jmctsai/homelab-docker.git
+  reference: main
+  interval: 180 # seconds

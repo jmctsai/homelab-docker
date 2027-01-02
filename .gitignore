@@ -66,3 +66,10 @@
 Thumbs.db
 *.swp
 *.swo
+
+# -------------------------
+# Track the doco-cd deploy config
+# -------------------------
+!/.doco-cd.yaml
+!/bootstrap/*.sh
+!/bootstrap/poll-config.yaml

@@ -7,7 +7,10 @@ back up app data.
 
 | Path | Contents |
 |---|---|
-| `services/<group>/<app>/compose.yaml` | One folder per app |
+| `services/<group>/<app>/compose.yaml` | Apps started by hand with `just` |
+| `deployments/<app>/compose.yaml` | Apps deployed by doco-cd |
+| `bootstrap/` | doco-cd itself, and the script that installs it once |
+| `.doco-cd.yaml` | What doco-cd deploys, and to which host |
 | `justfile`, `just/` | Commands for managing services and backups |
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
@@ -76,6 +79,12 @@ just backup-status       # show the next backup, the last result and saved backu
 ```
 
 For a whole group, `update` and `restart` skip apps that are not running. Name the app to include it.
+
+## Apps deployed by doco-cd
+
+[doco-cd](https://doco.cd) runs on `docker-core` and deploys the apps in `deployments/` when a change reaches
+`main`. It reaches other hosts over SSH. To change or update one of these apps, merge a change to its
+`compose.yaml`; do not start it by hand. The `just` commands only cover `services/`.
 
 ## Where app data goes
 
