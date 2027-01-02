@@ -1,7 +1,0 @@
-services:
-  adminer:
-    image: adminer:6.3.4
-    container_name: adminer
-    restart: unless-stopped
-    ports:
-      - 8090:8080

@@ -25,8 +25,6 @@ services:
     # Intel UHD 630 iGPU (QuickSync) for hardware transcoding
     devices:
       - /dev/dri/renderD128:/dev/dri/renderD128
-    group_add:
-      - "105"            # REPLACE: output of  getent group render | cut -d: -f3
     # Cap memory so a runaway transcode can't take down the host
     mem_limit: 8g        # includes the 4g tmpfs
     mem_reservation: 2g

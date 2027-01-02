@@ -202,10 +202,6 @@ name: 3dprint
 context: data
 working_dir: deployments/3dprint
 ---
-name: adminer
-context: data
-working_dir: deployments/adminer
----
 name: immich
 context: data
 working_dir: deployments/immich
