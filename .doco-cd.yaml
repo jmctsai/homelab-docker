@@ -35,8 +35,8 @@ name: uptime_kuma
 context: default
 working_dir: deployments/uptime_kuma
 ---
-# The Beszel hub. Its Compose project is still called beszel.
-name: beszel
+# The Beszel hub.
+name: beszel-hub
 context: default
 working_dir: deployments/beszel-hub
 env_files:
@@ -49,7 +49,7 @@ env_files:
   - /env/beszel-agent.env
   - /env/core/beszel-agent.env
 depends_on:
-  - beszel
+  - beszel-hub
 
 ---
 # ======================================================================
