@@ -58,6 +58,12 @@ working_dir: deployments/isponsorblocktv
 name: tautulli
 context: default
 working_dir: deployments/tautulli
+---
+name: plex-auto-languages
+context: default
+working_dir: deployments/plex-auto-languages
+env_files:
+  - /env/core/plex-auto-languages.env
 
 ---
 # ======================================================================
