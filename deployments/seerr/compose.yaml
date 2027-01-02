@@ -4,7 +4,7 @@ services:
     container_name: seerr
     restart: unless-stopped
     environment:
-      - LOG_LEVEL=debug
+      - LOG_LEVEL=info
       - TZ=America/Vancouver
       - PUID=1000
       - PGID=1000
