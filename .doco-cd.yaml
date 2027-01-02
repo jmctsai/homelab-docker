@@ -1,17 +1,32 @@
 # yaml-language-server: $schema=https://doco.cd/v0.146/schemas/deploy.schema.json
-# Every stack that doco-cd manages, one YAML document per stack, separated by "---".
-# doco-cd runs on core; stacks without "context" are deployed on core itself.
-# "context" is the Docker context of another host, reached over SSH.
 #
-# Before adding a stack:
-# - "name" must match the running Compose project name (docker compose ls -a).
-# - Its data must not be in a relative bind mount: doco-cd deploys from its own copy.
-# - It must not need an ignored .env file: doco-cd cannot see those.
-# Managed apps live in deployments/, where "just" does not look.
+# This file turns GitOps on. doco-cd deploys the apps listed here and ignores
+# everything else. Entries are grouped by host and separated by "---".
+#
+# Turn an app on:
+#   1. Put its compose.yaml in deployments/<app>/.
+#   2. Add an entry under its host:
+#        name         The running Compose project name (docker compose ls -a).
+#                     A different name starts a second copy of the app.
+#        context      The host. Leave it out for core.
+#        working_dir  The folder from step 1.
+#   Not ready for doco-cd: apps that keep data in a relative path (./data),
+#   and apps that need a .env file.
+#
+# Freeze an app: add "pause: true" to its entry. It keeps running, without updates.
 
-# doco-cd itself. The name must stay "doco-cd".
+# ======================================================================
+# core
+# ======================================================================
+
+# doco-cd itself. Keep this entry.
 name: doco-cd
 working_dir: bootstrap
+remove_orphans: false
+prune_images: false
+---
+name: uptime_kuma
+working_dir: deployments/uptime_kuma
 remove_orphans: false
 prune_images: false
 ---
@@ -21,7 +36,51 @@ remove_orphans: false
 prune_images: false
 environment:
   DEMO_HOST: core
+
 ---
+# ======================================================================
+# arr
+# ======================================================================
+
+name: doco-cd-demo
+context: arr
+working_dir: deployments/doco-cd-demo
+remove_orphans: false
+prune_images: false
+environment:
+  DEMO_HOST: arr
+
+---
+# ======================================================================
+# media
+# ======================================================================
+
+name: doco-cd-demo
+context: media
+working_dir: deployments/doco-cd-demo
+remove_orphans: false
+prune_images: false
+environment:
+  DEMO_HOST: media
+
+---
+# ======================================================================
+# data
+# ======================================================================
+
+name: doco-cd-demo
+context: data
+working_dir: deployments/doco-cd-demo
+remove_orphans: false
+prune_images: false
+environment:
+  DEMO_HOST: data
+
+---
+# ======================================================================
+# downloader
+# ======================================================================
+
 name: doco-cd-demo
 context: downloader
 working_dir: deployments/doco-cd-demo
@@ -29,8 +88,3 @@ remove_orphans: false
 prune_images: false
 environment:
   DEMO_HOST: downloader
----
-name: uptime_kuma
-working_dir: deployments/uptime_kuma
-remove_orphans: false
-prune_images: false
