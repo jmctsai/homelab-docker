@@ -12,8 +12,8 @@
 #        working_dir  The folder from step 1.
 #        env_files    Only if the app needs settings or secrets that are not in Git.
 #                     /env is /opt/appdata/doco-cd/env on core, for every host:
-#                       /env/<app>.env         the same on every host
-#                       /env/<host>/<app>.env  for one host
+#                       /env/<app>/.env        for the app
+#                       /env/<app>/<host>.env  only for values that differ per host
 #                     Create the files before you merge. A missing file is an error.
 #   Not ready for doco-cd: apps that keep data in a relative path (./data).
 #
@@ -40,14 +40,14 @@ name: beszel-hub
 context: default
 working_dir: deployments/beszel-hub
 env_files:
-  - /env/core/beszel-hub.env
+  - /env/beszel-hub/.env
 ---
 name: beszel-agent
 context: default
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel-agent.env
-  - /env/core/beszel-agent.env
+  - /env/beszel-agent/.env
+  - /env/beszel-agent/core.env
 depends_on:
   - beszel-hub
 ---
@@ -58,6 +58,12 @@ working_dir: deployments/isponsorblocktv
 name: tautulli
 context: default
 working_dir: deployments/tautulli
+---
+name: plex-auto-languages
+context: default
+working_dir: deployments/plex-auto-languages
+env_files:
+  - /env/plex-auto-languages/.env
 
 ---
 # ======================================================================
@@ -68,8 +74,8 @@ name: beszel-agent
 context: arr
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel-agent.env
-  - /env/arr/beszel-agent.env
+  - /env/beszel-agent/.env
+  - /env/beszel-agent/arr.env
 
 ---
 # ======================================================================
@@ -80,8 +86,8 @@ name: beszel-agent
 context: media
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel-agent.env
-  - /env/media/beszel-agent.env
+  - /env/beszel-agent/.env
+  - /env/beszel-agent/media.env
 
 ---
 # ======================================================================
@@ -92,8 +98,8 @@ name: beszel-agent
 context: data
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel-agent.env
-  - /env/data/beszel-agent.env
+  - /env/beszel-agent/.env
+  - /env/beszel-agent/data.env
 
 ---
 # ======================================================================
@@ -104,5 +110,5 @@ name: beszel-agent
 context: downloader
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel-agent.env
-  - /env/downloader/beszel-agent.env
+  - /env/beszel-agent/.env
+  - /env/beszel-agent/downloader.env
