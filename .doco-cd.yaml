@@ -27,20 +27,21 @@
 name: doco-cd
 context: default
 working_dir: bootstrap
-remove_orphans: false
-prune_images: false
 ---
 name: uptime_kuma
 context: default
 working_dir: deployments/uptime_kuma
-remove_orphans: false
-prune_images: false
+---
+name: beszel
+context: default
+working_dir: deployments/beszel
+env_files:
+  - /env/beszel.env
+  - /env/core/beszel.env
 ---
 name: doco-cd-demo
 context: default
 working_dir: deployments/doco-cd-demo
-remove_orphans: false
-prune_images: false
 environment:
   DEMO_HOST: core
 
@@ -49,11 +50,16 @@ environment:
 # arr
 # ======================================================================
 
+name: beszel-agent
+context: arr
+working_dir: deployments/beszel-agent
+env_files:
+  - /env/beszel.env
+  - /env/arr/beszel.env
+---
 name: doco-cd-demo
 context: arr
 working_dir: deployments/doco-cd-demo
-remove_orphans: false
-prune_images: false
 environment:
   DEMO_HOST: arr
 
@@ -62,11 +68,16 @@ environment:
 # media
 # ======================================================================
 
+name: beszel-agent
+context: media
+working_dir: deployments/beszel-agent
+env_files:
+  - /env/beszel.env
+  - /env/media/beszel.env
+---
 name: doco-cd-demo
 context: media
 working_dir: deployments/doco-cd-demo
-remove_orphans: false
-prune_images: false
 environment:
   DEMO_HOST: media
 
@@ -75,11 +86,16 @@ environment:
 # data
 # ======================================================================
 
+name: beszel-agent
+context: data
+working_dir: deployments/beszel-agent
+env_files:
+  - /env/beszel.env
+  - /env/data/beszel.env
+---
 name: doco-cd-demo
 context: data
 working_dir: deployments/doco-cd-demo
-remove_orphans: false
-prune_images: false
 environment:
   DEMO_HOST: data
 
@@ -88,10 +104,15 @@ environment:
 # downloader
 # ======================================================================
 
+name: beszel-agent
+context: downloader
+working_dir: deployments/beszel-agent
+env_files:
+  - /env/beszel.env
+  - /env/downloader/beszel.env
+---
 name: doco-cd-demo
 context: downloader
 working_dir: deployments/doco-cd-demo
-remove_orphans: false
-prune_images: false
 environment:
   DEMO_HOST: downloader

@@ -1,10 +1,13 @@
+# The Beszel hub, and the agent for core. The other hosts run deployments/beszel-agent.
+# Update both images, and the other agents, together.
+# The values come from env_files in .doco-cd.yaml.
 services:
   beszel:
-    image: henrygd/beszel:latest
+    image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
     container_name: beszel
     restart: unless-stopped
     environment:
-      APP_URL: ${BESZEL_APP_URL:-http://localhost:8090}
+      APP_URL: ${BESZEL_APP_URL:?}
     ports:
       - ${BESZEL_PORT:-8090}:8090
     volumes:
@@ -17,7 +20,7 @@ services:
     #   timeout: 5s
 
   beszel-agent:
-    image: henrygd/beszel-agent:latest
+    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
     container_name: beszel-agent
     restart: unless-stopped
     network_mode: host
@@ -27,9 +30,9 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       LISTEN: /beszel_socket/beszel.sock
-      HUB_URL: ${BESZEL_HUB_URL:-http://localhost:8090}
-      TOKEN: ${BESZEL_TOKEN}
-      KEY: ${BESZEL_KEY}
+      HUB_URL: ${BESZEL_HUB_URL:?}
+      TOKEN: ${BESZEL_TOKEN:?}
+      KEY: ${BESZEL_KEY:?}
     # healthcheck:
     #   test: ['CMD', '/agent', 'health']
     #   interval: 120s
