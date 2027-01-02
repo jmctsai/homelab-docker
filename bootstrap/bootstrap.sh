@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time install of doco-cd on core, adapted from examples/self-updating/bootstrap.sh
+# One-time install of doco-cd on docker-doco, adapted from examples/self-updating/bootstrap.sh
 # in kimdre/doco-cd. Afterwards doco-cd updates itself from this repo.
 #
 # Needs these folders in /opt/appdata/doco-cd: docker (Docker contexts), ssh (SSH key) and

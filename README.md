@@ -15,10 +15,10 @@ Docker Compose files for my homelab, with helper scripts to set up a host, mount
 
 All apps are deployed by doco-cd. Each host has a clone of this repo in `~/homelab-docker`, for backups and scripts.
 
-Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
+Every host except `docker-doco` also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
 
 **This repo is public.** Keep passwords, tokens and keys in `/opt/appdata/doco-cd/env/<app>/.env` on
-`docker-core`, never in this repo.
+`docker-doco`, never in this repo.
 
 ## Set up a host
 
@@ -59,7 +59,7 @@ just backup-status       # show the next backup, the last result and saved backu
 
 ## Apps deployed by doco-cd
 
-[doco-cd](https://doco.cd) runs on `docker-core` and deploys the apps in `deployments/` when a change reaches
+[doco-cd](https://doco.cd) runs on `docker-doco` and deploys the apps in `deployments/` when a change reaches
 `main`. It reaches other hosts over SSH. To change or update one of these apps, merge a change to its
 `compose.yaml`; do not start it by hand.
 
