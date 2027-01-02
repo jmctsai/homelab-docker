@@ -1,0 +1,30 @@
+# GitOps deployments. Runs only on core, for all managed stacks.
+# Started by hand: docker compose up -d
+services:
+  doco-cd:
+    # Pinned by tag + digest. Update both together.
+    image: ghcr.io/kimdre/doco-cd:0.146.0@sha256:f1e08e724653f290d4dc5fd08bcf9dd93bd538993eb1917d86e9331be4b73ad6
+    container_name: doco-cd
+    restart: unless-stopped
+    environment:
+      TZ: America/Vancouver
+      # Reads .doco-cd.yaml from the root of this repo. Public, so no Git token.
+      POLL_CONFIG: |
+        - url: https://github.com/jmctsai/homelab-docker.git
+          reference: main
+          interval: 180
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck: # runs the image's built-in /healthcheck command
+      start_period: 15s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  data:

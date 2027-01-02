@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://doco.cd/v0.146/schemas/deploy.schema.json
+# Every stack that doco-cd manages, one YAML document per stack, separated by "---".
+# doco-cd runs on core; stacks without "context" are deployed on core itself.
+#
+# Before adding a stack:
+# - "name" must match the running Compose project name (docker compose ls -a).
+# - Its data must not be in a relative bind mount: doco-cd deploys from its own copy.
+# - It must not need an ignored .env file: doco-cd cannot see those.
+# Once a stack is listed here, do not use "just" on it.
+name: uptime_kuma
+working_dir: services/core/uptime_kuma
+remove_orphans: false
+prune_images: false
