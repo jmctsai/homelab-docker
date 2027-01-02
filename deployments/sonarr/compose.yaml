@@ -14,9 +14,6 @@ services:
     volumes:
       - /opt/appdata/sonarr/config:/config
       - /opt/appdata/sonarr/backups:/backups
-      - /media:/media # shared folder, replaces the separate media folders below once the app uses it
-      - /media/downloads:/downloads
-      - /media/shows:/shows
-      - /media/anime:/anime
+      - /media:/media # one mount, so imports are moves instead of copies
     ports:
       - 8989:8989

@@ -12,8 +12,6 @@ services:
     volumes:
       - /opt/appdata/radarr/config:/config
       - /opt/appdata/radarr/backups:/backups
-      - /media:/media # shared folder, replaces the separate media folders below once the app uses it
-      - /media/downloads:/downloads
-      - /media/movies:/movies
+      - /media:/media # one mount, so imports are moves instead of copies
     ports:
       - 7878:7878
