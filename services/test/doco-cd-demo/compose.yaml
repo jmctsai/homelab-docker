@@ -1,0 +1,22 @@
+# Throwaway app to test doco-cd. It keeps no data.
+# v1.0.0 shows a blue page, v1.1.0 a green one.
+services:
+  app:
+    image: ghcr.io/timothystewart6/doco-cd-demo:v1.0.0@sha256:21b2491b30e42fa6e492bbaf1b3fd3d72f0503919e4b8761e3bb582f35028cfb
+    container_name: doco-cd-demo
+    restart: unless-stopped
+    environment:
+      DOCKER_HOST_NAME: core
+      WELCOME_MESSAGE: Hello World
+    ports:
+      - "8080:8080"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
