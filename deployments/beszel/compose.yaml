@@ -9,7 +9,7 @@ services:
     environment:
       APP_URL: ${BESZEL_APP_URL:?}
     ports:
-      - ${BESZEL_PORT:?}:8090
+      - ${BESZEL_PORT:-8090}:8090
     volumes:
       - /opt/appdata/beszel/beszel_data:/beszel_data
       - /opt/appdata/beszel/beszel_socket:/beszel_socket
