@@ -51,6 +51,7 @@ Run `just` in this folder to list every command.
 ```sh
 just status              # show running containers
 just status all          # show all containers, including stopped ones
+just status-all          # show the containers on every host (only on docker-doco)
 just logs sonarr         # follow a container's logs
 just prune               # remove every image that no container uses
 just backup              # back up this host now

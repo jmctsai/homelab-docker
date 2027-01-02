@@ -8,6 +8,11 @@ status all="":
         docker ps --format 'table {{{{.Names}}\t{{{{.Status}}\t{{{{.Ports}}'
     fi
 
+# Show the containers on every host (only on docker-doco)
+[group('docker')]
+status-all:
+    @scripts/status-all.sh
+
 # Follow the logs of a container on this host
 [group('docker')]
 logs container:
