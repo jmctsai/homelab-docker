@@ -72,4 +72,4 @@ Thumbs.db
 # -------------------------
 !/.doco-cd.yaml
 !/bootstrap/*.sh
-!/bootstrap/poll.yaml
+!/bootstrap/poll-config.yaml

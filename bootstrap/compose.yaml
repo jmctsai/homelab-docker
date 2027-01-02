@@ -11,10 +11,10 @@ services:
     environment:
       TZ: America/Vancouver
       SELF_UPDATE_ENABLED: "true"
-      POLL_CONFIG_FILE: /poll.yaml
+      POLL_CONFIG_FILE: /poll-config.yaml
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./poll.yaml:/poll.yaml:ro
+      - ./poll-config.yaml:/poll-config.yaml:ro
       - /opt/appdata/doco-cd/data:/data
       # Docker contexts and a dedicated SSH key for the other hosts.
       - /opt/appdata/doco-cd/docker:/root/.docker:ro
