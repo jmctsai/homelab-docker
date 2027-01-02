@@ -1,11 +1,11 @@
 services:
   homepage:
-    image: ghcr.io/gethomepage/homepage:latest
+    image: ghcr.io/gethomepage/homepage:v2.9.1@sha256:62d91aa40aaa6ce04facb0d378d683f0b1e1b55c5d529153ecf589d87e5fd35e
     container_name: homepage
     restart: unless-stopped
     ports:
       - 3000:3000
-    env_file: .env # use .env
+    env_file: /env/homepage/.env # /opt/appdata/doco-cd/env/homepage/.env on core
     volumes:
       - /opt/appdata/homepage/config:/config
       # - /var/run/docker.sock:/var/run/docker.sock # pass local proxy

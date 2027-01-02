@@ -15,6 +15,8 @@
 #                       /env/<app>/.env        for the app
 #                       /env/<app>/<host>.env  only for values that differ per host
 #                     Create the files before you merge. A missing file is an error.
+#                     To pass a whole file to the app, use "env_file: /env/<app>/.env"
+#                     in its compose.yaml instead.
 #   Not ready for doco-cd: apps that keep data in a relative path (./data).
 #
 # Freeze an app: add "pause: true" to its entry. It keeps running, without updates.
@@ -64,6 +66,10 @@ context: default
 working_dir: deployments/plex-auto-languages
 env_files:
   - /env/plex-auto-languages/.env
+---
+name: homepage
+context: default
+working_dir: deployments/homepage
 
 ---
 # ======================================================================
