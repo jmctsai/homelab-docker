@@ -34,16 +34,18 @@ systemctl disable --now appdata-backup.timer # stop scheduling
 
 ## Restore one app
 
-Stop the app, move its current data aside, extract its folder, then start it again:
+Stop the app, move its current data aside, extract its folder, then start it again. This works for apps started with
+`just` and for apps deployed by doco-cd. If an app has more than one container, stop and start all of them:
 
 ```sh
-cd ~/homelab-docker/services/core/tautulli && docker compose down
+docker stop tautulli
 mv /opt/appdata/tautulli /opt/appdata/tautulli.old
 tar --zstd --numeric-owner -xpf /docker/backup/appdata/<hostname>/<backup>.tar.zst -C /opt appdata/tautulli
-docker compose up -d
+docker start tautulli
 ```
 
-`.env` files are stored in the archive under their path in this repo, such as `services/core/homepage/.env`.
+`.env` files are stored in the archive under their path in this repo, such as `services/arr/tracearr/.env`. Those of
+apps deployed by doco-cd are in the backup of `docker-core`, under `appdata/doco-cd/env/<app>/`.
 
 ## Restore a Postgres database
 
