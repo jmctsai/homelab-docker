@@ -25,8 +25,8 @@ Each host runs one group, from a clone in `~/homelab-docker`:
 | `docker-data` | `data` |
 | `docker-downloader` | `download` |
 
-Every host also runs the Beszel agent. On `docker-core` it is part of `services/core/beszel`; the others run
-`services/core/beszel-agent`.
+Every host also runs the Beszel agent. On `docker-core` it is part of `deployments/beszel`; the others run
+`deployments/beszel-agent`.
 
 **This repo is public.** Keep passwords, tokens and keys in `.env` files, which git ignores.
 

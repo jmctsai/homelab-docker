@@ -10,7 +10,6 @@ die() { echo "ERROR: $*" >&2; exit 1; }
 has_compose() { [[ -f $1/compose.yaml || -f $1/compose.yml ]]; }
 
 # Name of a container this app wants that another app already has, if any.
-# On core, beszel already includes the agent that beszel-agent runs elsewhere.
 taken_container() {
     local config project name owner
     config=$(docker compose config 2>/dev/null) || return 1

@@ -1,6 +1,8 @@
+# The Beszel agent for every host except core, where it is part of deployments/beszel.
+# The values come from env_files in .doco-cd.yaml.
 services:
   beszel-agent:
-    image: henrygd/beszel-agent
+    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
     container_name: beszel-agent
     restart: unless-stopped
     network_mode: host
@@ -11,6 +13,6 @@ services:
       # - /mnt/disk/.beszel:/extra-filesystems/sda1:ro
     environment:
       LISTEN: 45876
-      KEY: ${BESZEL_KEY}
-      TOKEN: ${BESZEL_TOKEN}
-      HUB_URL: ${BESZEL_HUB_URL}
+      KEY: ${BESZEL_KEY:?}
+      TOKEN: ${BESZEL_TOKEN:?}
+      HUB_URL: ${BESZEL_HUB_URL:?}

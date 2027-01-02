@@ -8,3 +8,7 @@ updates:
       - /deployments/*
     schedule:
       interval: weekly
+    groups:
+      beszel: # the hub and the agents in one PR
+        patterns:
+          - henrygd/beszel*
