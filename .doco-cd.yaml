@@ -18,6 +18,9 @@
 #   Not ready for doco-cd: apps that keep data in a relative path (./data).
 #
 # Freeze an app: add "pause: true" to its entry. It keeps running, without updates.
+#
+# Stop managing an app: delete its entry. Its containers keep running until you remove
+# them on the host: docker compose -p <name> down
 
 # ======================================================================
 # core (context: default)
@@ -38,12 +41,6 @@ working_dir: deployments/beszel
 env_files:
   - /env/beszel.env
   - /env/core/beszel.env
----
-name: doco-cd-demo
-context: default
-working_dir: deployments/doco-cd-demo
-environment:
-  DEMO_HOST: core
 
 ---
 # ======================================================================
@@ -56,12 +53,6 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel.env
   - /env/arr/beszel.env
----
-name: doco-cd-demo
-context: arr
-working_dir: deployments/doco-cd-demo
-environment:
-  DEMO_HOST: arr
 
 ---
 # ======================================================================
@@ -74,12 +65,6 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel.env
   - /env/media/beszel.env
----
-name: doco-cd-demo
-context: media
-working_dir: deployments/doco-cd-demo
-environment:
-  DEMO_HOST: media
 
 ---
 # ======================================================================
@@ -92,12 +77,6 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel.env
   - /env/data/beszel.env
----
-name: doco-cd-demo
-context: data
-working_dir: deployments/doco-cd-demo
-environment:
-  DEMO_HOST: data
 
 ---
 # ======================================================================
@@ -110,9 +89,3 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel.env
   - /env/downloader/beszel.env
----
-name: doco-cd-demo
-context: downloader
-working_dir: deployments/doco-cd-demo
-environment:
-  DEMO_HOST: downloader
