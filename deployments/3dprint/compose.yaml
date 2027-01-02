@@ -1,5 +1,6 @@
 services:
   spoolman:
+    container_name: spoolman
     image: ghcr.io/donkie/spoolman:0.27.1
     restart: unless-stopped
     user: "1000:1000"
@@ -13,6 +14,7 @@ services:
       - TZ=America/Vancouver
 
   filabridge:
+    container_name: filabridge
     image: ghcr.io/sargonas/filabridge:1.4.2
     user: "1000:1000"
     ports:
