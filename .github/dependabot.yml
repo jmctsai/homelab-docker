@@ -12,3 +12,7 @@ updates:
       beszel: # the hub and the agents in one PR
         patterns:
           - henrygd/beszel*
+    ignore:
+      # Tracearr's database. A new PostgreSQL major version cannot read the existing data.
+      # Update it by hand when Tracearr's release notes ask for it.
+      - dependency-name: timescale/timescaledb-ha
