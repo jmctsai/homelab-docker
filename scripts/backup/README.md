@@ -9,12 +9,13 @@ Needs root, `python3`, `zstd`, and `/docker` mounted from the NAS. Each host nee
 ~/homelab-docker/scripts/backup/appdata.sh
 ```
 
-Every running Postgres container is dumped to `dumps/<container>.sql.zst` in the archive. Its raw data files are
-left out, because a copy made while Postgres runs cannot be trusted. If a dump fails, everything else is still
-saved, no old backups are removed, and the script ends with an error.
+Every running Postgres or MariaDB container, including Uptime Kuma with its built-in MariaDB, is dumped to
+`dumps/<container>.sql.zst` in the archive. Its raw data files are left out, because a copy made while the database
+runs cannot be trusted. If a dump fails, everything else is still saved, no old backups are removed, and the script
+ends with an error.
 
-**Not covered:** data outside `/opt/appdata`, such as photos and media, and MariaDB or MySQL databases, which
-only cause a warning.
+**Not covered:** data outside `/opt/appdata`, such as photos and media, and MySQL databases, which only cause a
+warning.
 
 ## Schedule it nightly
 
@@ -60,3 +61,17 @@ docker compose up -d
 
 Errors that the current user cannot be dropped or already exists are expected. Immich and TimescaleDB (Tracearr)
 need extra steps, so follow their own restore guides and use this dump as the source.
+
+## Restore Uptime Kuma
+
+Restore its folder as above, but before you start it, remove the empty database folder. Uptime Kuma only creates a
+database if that folder does not exist:
+
+```sh
+rmdir /opt/appdata/uptime-kuma/data/mariadb
+cd ~/homelab-docker/services/core/uptime_kuma
+docker compose up -d   # then wait until it is healthy
+tar --zstd -xOf /docker/backup/appdata/<hostname>/<backup>.tar.zst dumps/uptime-kuma.sql.zst |
+    zstd -d | docker exec -i uptime-kuma mariadb --user=root --socket=/app/data/run/mariadb.sock
+docker compose restart
+```
