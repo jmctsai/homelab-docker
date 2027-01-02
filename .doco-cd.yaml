@@ -39,7 +39,7 @@ context: default
 working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel-agent/.env
-  - /env/beszel-agent/docker-doco.env
+  - /env/beszel-agent/doco.env
 
 ---
 # ======================================================================
