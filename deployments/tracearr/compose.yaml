@@ -26,7 +26,7 @@
 
 services:
   tracearr:
-    image: ghcr.io/connorgallopo/tracearr:latest
+    image: ghcr.io/connorgallopo/tracearr:3.5.0@sha256:6af09827a7b955f0da1592e610f2a906a248fbec7dbef3414d3c39f8bb0e1df9
     container_name: tracearr
     ports:
       - "${PORT:-3000}:3000"
@@ -55,7 +55,7 @@ services:
 
   timescale:
     # TimescaleDB HA with PostgreSQL 18 - pinned for stability
-    image: timescale/timescaledb-ha:pg18.1-ts2.25.0
+    image: timescale/timescaledb-ha:pg18.1-ts2.25.0@sha256:9dcbd18e5cb966398ae19f3882fd5fb2e19b3cb98be54d290ab9f69c75bf0a8b
     container_name: tracearr-db
     shm_size: 512mb  # Required for PostgreSQL shared memory (increase for large imports)
     ulimits:
@@ -82,7 +82,7 @@ services:
       - tracearr-network
 
   redis:
-    image: redis:8-alpine
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     container_name: tracearr-redis
     command: redis-server --appendonly yes
     volumes:
