@@ -9,7 +9,7 @@ Docker Compose files for my homelab, with helper scripts to set up a host, mount
 | `deployments/<app>/compose.yaml` | Apps deployed by doco-cd |
 | `bootstrap/` | doco-cd itself, and the script that installs it once |
 | `.doco-cd.yaml` | What doco-cd deploys, and to which host |
-| `justfile`, `just/` | Commands for containers and backups |
+| `justfile`, `just/` | Commands for containers, backups and NAS shares |
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
@@ -55,6 +55,8 @@ just logs sonarr         # follow a container's logs
 just prune               # remove every image that no container uses
 just backup              # back up this host now
 just backup-status       # show the next backup, the last result and saved backups
+just mounts              # test that every NAS share on this host responds
+just remount /docker     # reconnect one NAS share
 ```
 
 ## Apps deployed by doco-cd
@@ -75,4 +77,5 @@ with `docker compose up -d` and `docker compose stop`.
 ## Where app data goes
 
 Keep app data in `/opt/appdata/<app>/` and use that full path in `compose.yaml`. The nightly backup covers that
-folder and this repo's `.env` files, and nothing else. Photos, media and downloads stay on the NAS under `/media`.
+folder and this repo's `.env` files, and nothing else. Photos stay on the NAS in
+`/data/photos`, and media and downloads in `/media`.

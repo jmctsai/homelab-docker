@@ -46,9 +46,9 @@ env_files:
 # core
 # ======================================================================
 
-name: uptime_kuma
+name: uptime-kuma
 context: core
-working_dir: deployments/uptime_kuma
+working_dir: deployments/uptime-kuma
 ---
 # The Beszel hub.
 name: beszel-hub
