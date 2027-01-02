@@ -45,7 +45,8 @@ docker start tautulli
 ```
 
 `.env` files of apps deployed by doco-cd are in the backup of `docker-core`, under `appdata/doco-cd/env/<app>/`. Those
-of apps in `services/` are stored under their path in this repo.
+of apps in `services/` or `deployments/` are stored under their path in this repo, and so is a `compose.yml`, the name
+for a compose file that is kept out of Git.
 
 ## Restore a Postgres database
 

@@ -257,9 +257,10 @@ with open(f"{stage}/exclude", "w") as exclude, open(f"{stage}/list", "w") as lis
 PY
 
 (cd "$stage" && find dumps -type f) >>"$stage/list"
-env_dirs=(scripts)
+# Files that are not in Git: .env, and compose.yml of apps kept out of the repo (the repo only uses compose.yaml).
+env_dirs=(scripts deployments)
 [[ ! -d $REPO/services ]] || env_dirs+=(services)
-(cd "$REPO" && find "${env_dirs[@]}" -name .env -type f) >"$stage/envs"
+(cd "$REPO" && find "${env_dirs[@]}" \( -name .env -o -name compose.yml \) -type f) >"$stage/envs"
 
 # tar exits 1 when a file (such as a log) changes while it is read: acceptable.
 rc=0
