@@ -4,7 +4,7 @@ services:
     container_name: uptime-kuma
     restart: unless-stopped
     volumes:
-      - /docker/uptime-kuma/data:/app/data
+      - /opt/appdata/uptime-kuma/data:/app/data
     ports:
       - "3001:3001"
     healthcheck:

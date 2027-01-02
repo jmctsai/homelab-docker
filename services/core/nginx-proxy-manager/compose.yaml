@@ -10,5 +10,5 @@ services:
     environment:
       TZ: America/Vancouver
     volumes:
-      - /docker/nginx-proxy-manager/data:/data
-      - /docker/nginx-proxy-manager/letsencrypt:/etc/letsencrypt
+      - /opt/appdata/nginx-proxy-manager/data:/data
+      - /opt/appdata/nginx-proxy-manager/letsencrypt:/etc/letsencrypt
