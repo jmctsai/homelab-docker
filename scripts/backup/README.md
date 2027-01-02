@@ -44,7 +44,7 @@ tar --zstd --numeric-owner -xpf /docker/backup/appdata/<hostname>/<backup>.tar.z
 docker start tautulli
 ```
 
-`.env` files are stored in the archive under their path in this repo, such as `services/arr/tracearr/.env`. Those of
+`.env` files are stored in the archive under their path in this repo, such as `services/data/immich/.env`. Those of
 apps deployed by doco-cd are in the backup of `docker-core`, under `appdata/doco-cd/env/<app>/`.
 
 ## Restore a Postgres database

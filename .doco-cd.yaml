@@ -93,6 +93,60 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel-agent/.env
   - /env/beszel-agent/arr.env
+---
+name: bazarr
+context: arr
+working_dir: deployments/bazarr
+---
+name: cleanuparr
+context: arr
+working_dir: deployments/cleanuparr
+---
+name: flaresolverr
+context: arr
+working_dir: deployments/flaresolverr
+---
+name: lidarr
+context: arr
+working_dir: deployments/lidarr
+---
+name: maintainerr
+context: arr
+working_dir: deployments/maintainerr
+---
+name: profilarr
+context: arr
+working_dir: deployments/profilarr
+---
+name: prowlarr
+context: arr
+working_dir: deployments/prowlarr
+---
+name: radarr
+context: arr
+working_dir: deployments/radarr
+---
+name: seerr
+context: arr
+working_dir: deployments/seerr
+---
+name: sonarr
+context: arr
+working_dir: deployments/sonarr
+---
+name: tracearr
+context: arr
+working_dir: deployments/tracearr
+env_files:
+  - /env/tracearr/.env
+---
+name: whisparr
+context: arr
+working_dir: deployments/whisparr
+---
+name: wizarr
+context: arr
+working_dir: deployments/wizarr
 
 ---
 # ======================================================================

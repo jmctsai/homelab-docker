@@ -15,11 +15,11 @@ back up app data.
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
-All apps on `docker-core`, `docker-media` and `docker-downloader` are deployed by doco-cd. Each other host runs one group, from a clone in `~/homelab-docker`:
+All apps are deployed by doco-cd, except those on `docker-data`. That host runs its group from a clone in
+`~/homelab-docker`:
 
 | Host | Group |
 |---|---|
-| `docker-arr` | `arr` |
 | `docker-data` | `data` |
 
 Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
@@ -51,7 +51,7 @@ doco-cd, keep them in `/opt/appdata/doco-cd/env` on `docker-core`.
 
    ```sh
    cd ~/homelab-docker
-   just up arr
+   just up data
    ```
 
 5. Schedule nightly backups: see [scripts/backup](scripts/backup/README.md).
@@ -61,15 +61,15 @@ doco-cd, keep them in `/opt/appdata/doco-cd/env` on `docker-core`.
 Run `just` in this folder to list every command.
 
 ```sh
-just up arr              # start every app in the arr group
-just up arr sonarr       # start one app
+just up data             # start every app in the data group
+just up data immich      # start one app
 just down data           # stop every app in the data group
-just restart arr radarr  # restart one app
-just update arr          # pull new images and recreate the running apps that changed
-just pull arr            # pull new images without restarting anything
+just restart data immich # restart one app
+just update data         # pull new images and recreate the running apps that changed
+just pull data           # pull new images without restarting anything
 just status              # show running containers
 just status all          # show all containers, including stopped ones
-just logs sonarr         # follow an app's logs
+just logs adminer        # follow an app's logs
 just prune               # remove every image that no container uses
 just backup              # back up this host now
 just backup-status       # show the next backup, the last result and saved backups
