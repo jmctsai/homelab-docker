@@ -2,9 +2,8 @@
 # Back up /opt/appdata and this repo's .env files to the NAS without stopping apps.
 #
 # SQLite databases are copied with SQLite's online backup, checked, and stored in
-# place of the live files. Every running Postgres container is dumped to
+# place of the live files. Every running Postgres or MariaDB container is dumped to
 # dumps/<container>.sql.zst in the archive, in place of its raw data files.
-# MariaDB/MySQL is not supported and only causes a warning.
 #
 # If a database cannot be dumped, the rest is still backed up, no old backup is
 # removed, and the script exits with an error.
@@ -37,9 +36,6 @@ case "$(realpath -m "$BACKUP_ROOT")/" in
     *) die "$BACKUP_ROOT is not inside $NAS_MOUNT" ;;
 esac
 
-unsafe=$(find "$APPDATA" -name ibdata1 -printf '%h\n')
-[[ -z $unsafe ]] || echo "WARNING: MariaDB/MySQL is not safely backed up, dump it instead:"$'\n'"$unsafe" >&2
-
 dest=$BACKUP_ROOT/$(hostname)
 mkdir -p "$dest"
 chmod 700 "$BACKUP_ROOT" "$dest" # the NAS ignores umask
@@ -57,9 +53,27 @@ host_path() {
             n = length($1); r = $2 substr(p, n + 1) } END { print r }'
 }
 
-# Dump one Postgres container; raw data folders that are replaced go to $stage/pgdata.
+# True if /var/tmp has room for a dump of this raw data folder.
+has_space() {
+    local raw=$1 need free
+    [[ -n $raw && -d $raw ]] || return 0
+    need=$(du -s --block-size=1 "$raw" | cut -f1)
+    free=$(df --output=avail --block-size=1 "$stage" | tail -1)
+    ((free > need))
+}
+
+# Keep a dump only if it has its closing line, then leave out the raw data folder.
+finish_dump() {
+    local name=$1 file=$2 raw=$3 closing=$4
+    if ! zstd -dcq "$file" | tail -n 10 | grep -q -- "$closing"; then
+        rm -f "$file"; fail "$name: dump is incomplete"; return
+    fi
+    echo "database dump ok: $name ($(du -h "$file" | cut -f1))"
+    if [[ -n $raw ]]; then realpath "$raw" >>"$stage/rawdata"; fi
+}
+
 dump_postgres() {
-    local id=$1 name=$2 datadir raw need free file
+    local id=$1 name=$2 datadir raw file
     file=$stage/dumps/$name.sql.zst
     # Ask Postgres itself: some images (Immich) do not run from the folder in $PGDATA.
     # shellcheck disable=SC2016 # expanded inside the container
@@ -67,45 +81,74 @@ dump_postgres() {
         cd "$dir" && test -f PG_VERSION && pwd -P') ||
         { fail "$name: no Postgres data folder found"; return; }
     raw=$(host_path "$id" "$datadir")
-    if [[ -n $raw && -d $raw ]]; then
-        need=$(du -s --block-size=1 "$raw" | cut -f1)
-        free=$(df --output=avail --block-size=1 "$stage" | tail -1)
-        ((free > need)) || { fail "$name: not enough free space in /var/tmp for a dump"; return; }
-    fi
+    has_space "$raw" || { fail "$name: not enough free space in /var/tmp for a dump"; return; }
     # shellcheck disable=SC2016 # expanded inside the container
     if ! docker exec "$id" sh -c 'PGPASSWORD=$POSTGRES_PASSWORD exec pg_dumpall --clean --if-exists --no-password -U "${POSTGRES_USER:-postgres}"' |
         zstd -q -T0 -o "$file"; then
         rm -f "$file"; fail "$name: dump failed"; return
     fi
     # pg_dumpall only writes this line when it got to the end.
-    if ! zstd -dcq "$file" | tail -n 10 | grep -q 'PostgreSQL database cluster dump complete'; then
-        rm -f "$file"; fail "$name: dump is incomplete"; return
+    finish_dump "$name" "$file" "$raw" 'PostgreSQL database cluster dump complete'
+}
+
+# Socket of a MariaDB server that runs inside the container, or an error.
+mariadb_socket() {
+    # shellcheck disable=SC2016 # expanded inside the container
+    docker exec "$1" sh -c 'command -v mariadb-dump >/dev/null || exit 1
+        for s in /app/data/run/mariadb.sock /run/mysqld/mysqld.sock; do # Uptime Kuma, official image
+            if test -S "$s"; then echo "$s"; exit; fi
+        done; exit 1' 2>/dev/null
+}
+
+# The server's own system databases are left out: a new server creates them.
+dump_mariadb() {
+    local id=$1 name=$2 socket=$3 datadir raw file
+    # shellcheck disable=SC2016 # expanded inside the container
+    local login='export MYSQL_PWD="${MARIADB_ROOT_PASSWORD:-$MYSQL_ROOT_PASSWORD}"; '
+    file=$stage/dumps/$name.sql.zst
+    # shellcheck disable=SC2016
+    datadir=$(docker exec "$id" sh -c "$login"'mariadb --user=root --socket="$1" -NBe "SELECT @@datadir"' _ "$socket") && [[ $datadir == /* ]] ||
+        { fail "$name: no MariaDB data folder found"; return; }
+    raw=$(host_path "$id" "${datadir%/}")
+    has_space "$raw" || { fail "$name: not enough free space in /var/tmp for a dump"; return; }
+    # shellcheck disable=SC2016
+    if ! docker exec "$id" sh -c "$login"'dbs=$(mariadb --user=root --socket="$1" -NBe "SELECT schema_name FROM information_schema.schemata
+            WHERE schema_name NOT IN (\"information_schema\", \"performance_schema\", \"mysql\", \"sys\")") && test -n "$dbs" &&
+        exec mariadb-dump --user=root --socket="$1" --single-transaction --quick --routines --events --add-drop-database --databases $dbs' _ "$socket" |
+        zstd -q -T0 -o "$file"; then
+        rm -f "$file"; fail "$name: dump failed"; return
     fi
-    echo "postgres dump ok: $name ($(du -h "$file" | cut -f1))"
-    if [[ -n $raw ]]; then realpath "$raw" >>"$stage/pgdata"; fi
+    finish_dump "$name" "$file" "$raw" '^-- Dump completed on '
 }
 
 mkdir "$stage/dumps"
-: >"$stage/pgdata"
+: >"$stage/rawdata" # raw data folders that are replaced by a dump
 containers=$(docker ps --format '{{.ID}} {{.Names}}') || fail "cannot list Docker containers"
 while read -r id name; do
     [[ -n $id ]] || continue
-    docker exec "$id" sh -c 'test -n "$PGDATA" && command -v pg_dumpall' >/dev/null 2>&1 || continue
-    dump_postgres "$id" "$name"
+    if docker exec "$id" sh -c 'test -n "$PGDATA" && command -v pg_dumpall' >/dev/null 2>&1; then
+        dump_postgres "$id" "$name"
+    elif socket=$(mariadb_socket "$id"); then
+        dump_mariadb "$id" "$name" "$socket"
+    fi
 done <<<"$containers"
 
 # A data folder in use without a dump would be copied in a broken state.
 while IFS= read -r pid; do
     dir=$(realpath "$(dirname "$pid")")
-    grep -qxF -- "$dir" "$stage/pgdata" || fail "$dir looks like a running Postgres without a dump"
+    grep -qxF -- "$dir" "$stage/rawdata" || fail "$dir looks like a running Postgres without a dump"
 done < <(find "$APPDATA" -name postmaster.pid)
+while IFS= read -r ibdata; do
+    dir=$(realpath "$(dirname "$ibdata")")
+    grep -qxF -- "$dir" "$stage/rawdata" || echo "WARNING: $dir is MariaDB/MySQL data without a dump, its copy may be broken" >&2
+done < <(find "$APPDATA" -name ibdata1)
 
 # Leave out the contents of dumped data folders but keep the folders themselves.
 appdata_real=$(realpath "$APPDATA")
 while IFS= read -r dir; do
     [[ $dir == "$appdata_real"/* ]] || continue
     printf 'appdata/%s/*\n' "$(sed 's/[][*?\\]/\\&/g' <<<"${dir#"$appdata_real"/}")"
-done <"$stage/pgdata" >"$stage/exclude-contents"
+done <"$stage/rawdata" >"$stage/exclude-contents"
 
 # Copies go to $stage/sqlite; live files are listed in $stage/exclude.
 python3 -I - "$APPDATA" "$stage" <<'PY'
