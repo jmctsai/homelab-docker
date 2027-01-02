@@ -55,3 +55,8 @@ updates:
       - dependency-name: library/postgres
         update-types:
           - version-update:semver-major
+      # Old Sonarr 2.0 images are tagged 5.14-2.0..., which looks newer than 4.0.
+      # Update to Sonarr 5 by hand once it is stable.
+      - dependency-name: linuxserver/sonarr
+        update-types:
+          - version-update:semver-major
