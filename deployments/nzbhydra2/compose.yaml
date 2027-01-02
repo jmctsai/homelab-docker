@@ -1,6 +1,6 @@
 services:
   nzbhydra2:
-    image: lscr.io/linuxserver/nzbhydra2:9.3.4
+    image: lscr.io/linuxserver/nzbhydra2:9.7.0
     container_name: nzbhydra2
     restart: unless-stopped
     environment:
