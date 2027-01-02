@@ -7,7 +7,7 @@ SOURCE_FILE="$SCRIPT_DIR/.gitconfig"
 TARGET_FILE="$HOME/.gitconfig"
 
 if [ ! -f "$SOURCE_FILE" ]; then
-    echo "Template file not found: $SOURCE_FILE"
+    echo "Missing $SOURCE_FILE: copy .gitconfig.template to .gitconfig and fill it in first"
     exit 1
 fi
 
