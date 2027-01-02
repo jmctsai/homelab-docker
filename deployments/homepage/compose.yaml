@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     ports:
       - 3000:3000
-    env_file: /env/homepage/.env # /opt/appdata/doco-cd/env/homepage/.env on core
+    env_file: /env/homepage/.env # /opt/appdata/doco-cd/env/homepage/.env on docker-doco
     volumes:
       - /opt/appdata/homepage/config:/config
       # - /var/run/docker.sock:/var/run/docker.sock # pass local proxy

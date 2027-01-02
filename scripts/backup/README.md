@@ -44,7 +44,7 @@ tar --zstd --numeric-owner -xpf /docker/backup/appdata/<hostname>/<backup>.tar.z
 docker start tautulli
 ```
 
-`.env` files of apps deployed by doco-cd are in the backup of `docker-core`, under `appdata/doco-cd/env/<app>/`. Apps
+`.env` files of apps deployed by doco-cd are in the backup of `docker-doco`, under `appdata/doco-cd/env/<app>/`. Apps
 in `deployments/` that are kept out of Git have their `.env` and `compose.yml` stored under their path in this repo.
 
 ## Restore a Postgres database
