@@ -69,7 +69,7 @@ services:
       - --chromium-disable-javascript=true
       - --chromium-allow-list=file:///tmp/.*
   tika:
-    image: docker.io/apache/tika:4.3.0-1
+    image: docker.io/apache/tika:4.3.0
     container_name: paperless-ngx-tika
     restart: unless-stopped
 networks: {}

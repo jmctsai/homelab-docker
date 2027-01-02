@@ -2,6 +2,9 @@
 # doco-cd watches main.
 # Images use a plain version tag such as 4.0.20, without a digest (@sha256:...) or build
 # number (-ls12). With either one, every rebuild of the same version opens a PR too.
+#
+# Dependabot adds the label "major", "minor" or "patch" by itself, as long as all three
+# labels exist in the repo. It cannot do so for tags such as v4.0.1 or 8.12.2-alpine.
 version: 2
 updates:
   - package-ecosystem: docker-compose
@@ -47,11 +50,6 @@ updates:
           - connorgallopo/tracearr
           - redis
     ignore:
-      # No PRs for patch updates such as 2.11.5 to 2.11.6, only for 2.11 to 2.12 and up.
-      # Patches with security fixes are skipped too, so update by hand when one matters.
-      - dependency-name: "*"
-        update-types:
-          - version-update:semver-patch
       # Tracearr's database. A new PostgreSQL major version cannot read the existing data.
       # Update it by hand when Tracearr's release notes ask for it.
       - dependency-name: timescale/timescaledb-ha
