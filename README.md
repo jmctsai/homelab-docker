@@ -7,7 +7,6 @@ back up app data.
 
 | Path | Contents |
 |---|---|
-| `services/<group>/<app>/compose.yaml` | Apps started by hand with `just` |
 | `deployments/<app>/compose.yaml` | Apps deployed by doco-cd |
 | `bootstrap/` | doco-cd itself, and the script that installs it once |
 | `.doco-cd.yaml` | What doco-cd deploys, and to which host |
@@ -15,17 +14,12 @@ back up app data.
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
-All apps are deployed by doco-cd, except those on `docker-data`. That host runs its group from a clone in
-`~/homelab-docker`:
-
-| Host | Group |
-|---|---|
-| `docker-data` | `data` |
+All apps are deployed by doco-cd. Each host has a clone of this repo in `~/homelab-docker`, for backups and scripts.
 
 Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
 
-**This repo is public.** Keep passwords, tokens and keys in `.env` files, which git ignores. For apps deployed by
-doco-cd, keep them in `/opt/appdata/doco-cd/env` on `docker-core`.
+**This repo is public.** Keep passwords, tokens and keys in `/opt/appdata/doco-cd/env/<app>/.env` on
+`docker-core`, never in this repo.
 
 ## Set up a host
 
@@ -47,12 +41,7 @@ doco-cd, keep them in `/opt/appdata/doco-cd/env` on `docker-core`.
 
 3. Mount the NAS: see [scripts/nfs](scripts/nfs/README.md).
 
-4. Start the apps. If an app has a `.env.template`, copy it to `.env` and fill it in first.
-
-   ```sh
-   cd ~/homelab-docker
-   just up data
-   ```
+4. Give doco-cd access over SSH, and add the apps for this host to `.doco-cd.yaml`.
 
 5. Schedule nightly backups: see [scripts/backup](scripts/backup/README.md).
 
@@ -61,27 +50,24 @@ doco-cd, keep them in `/opt/appdata/doco-cd/env` on `docker-core`.
 Run `just` in this folder to list every command.
 
 ```sh
-just up data             # start every app in the data group
-just up data immich      # start one app
-just down data           # stop every app in the data group
-just restart data immich # restart one app
-just update data         # pull new images and recreate the running apps that changed
-just pull data           # pull new images without restarting anything
 just status              # show running containers
 just status all          # show all containers, including stopped ones
-just logs adminer        # follow an app's logs
 just prune               # remove every image that no container uses
 just backup              # back up this host now
 just backup-status       # show the next backup, the last result and saved backups
 ```
 
-For a whole group, `update` and `restart` skip apps that are not running. Name the app to include it.
+### Apps outside doco-cd
+
+`just` can also start an app by hand, such as one you are trying out. Put it in `services/<group>/<app>/` and run
+`just up <group> <app>`. `down`, `restart`, `update` and `pull` work the same way, and `just logs <app>` follows the logs.
+Do not use these for an app that doco-cd deploys.
 
 ## Apps deployed by doco-cd
 
 [doco-cd](https://doco.cd) runs on `docker-core` and deploys the apps in `deployments/` when a change reaches
 `main`. It reaches other hosts over SSH. To change or update one of these apps, merge a change to its
-`compose.yaml`; do not start it by hand. The `just` commands only cover `services/`.
+`compose.yaml`; do not start it by hand.
 
 Images in `deployments/` and `bootstrap/` are pinned to an exact version. Dependabot checks them every week and opens
 a PR for each update. Read the release notes before you merge it.

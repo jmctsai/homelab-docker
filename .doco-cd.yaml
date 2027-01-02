@@ -185,6 +185,25 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel-agent/.env
   - /env/beszel-agent/data.env
+---
+name: 3dprint
+context: data
+working_dir: deployments/3dprint
+---
+name: adminer
+context: data
+working_dir: deployments/adminer
+---
+name: immich
+context: data
+working_dir: deployments/immich
+env_files:
+  - /env/immich/.env
+---
+# The project is called "paperless", not "paperless-ngx". Another name would start a second copy.
+name: paperless
+context: data
+working_dir: deployments/paperless-ngx
 
 ---
 # ======================================================================

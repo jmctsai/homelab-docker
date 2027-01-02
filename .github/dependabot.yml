@@ -12,7 +12,17 @@ updates:
       beszel: # the hub and the agents in one PR
         patterns:
           - henrygd/beszel*
+      immich: # the server and machine learning in one PR
+        patterns:
+          - immich-app/immich-*
     ignore:
       # Tracearr's database. A new PostgreSQL major version cannot read the existing data.
       # Update it by hand when Tracearr's release notes ask for it.
       - dependency-name: timescale/timescaledb-ha
+      # Immich's database and cache. Use the versions in Immich's release notes.
+      - dependency-name: immich-app/postgres
+      - dependency-name: valkey/valkey
+      # Paperless's database. Minor updates are fine.
+      - dependency-name: library/postgres
+        update-types:
+          - version-update:semver-major

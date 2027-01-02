@@ -44,21 +44,20 @@ tar --zstd --numeric-owner -xpf /docker/backup/appdata/<hostname>/<backup>.tar.z
 docker start tautulli
 ```
 
-`.env` files are stored in the archive under their path in this repo, such as `services/data/immich/.env`. Those of
-apps deployed by doco-cd are in the backup of `docker-core`, under `appdata/doco-cd/env/<app>/`.
+`.env` files of apps deployed by doco-cd are in the backup of `docker-core`, under `appdata/doco-cd/env/<app>/`. Those
+of apps in `services/` are stored under their path in this repo.
 
 ## Restore a Postgres database
 
-Restore the app's folder as above, but do not start the whole app yet. Its database folder is empty in the
-archive, so Postgres creates a new database when it starts. Use the same Postgres image as before, start only the
-database, load the dump, then start the rest:
+Stop all containers of the app and restore its folder as above, but do not start the whole app yet. Its database
+folder is empty in the archive, so Postgres creates a new database when it starts. Use the same Postgres image as
+before, start only the database, load the dump, then start the rest:
 
 ```sh
-cd ~/homelab-docker/services/data/paperless-ngx
-docker compose up -d db   # the database service in compose.yaml
+docker start paperless-ngx-postgres
 tar --zstd -xOf /docker/backup/appdata/<hostname>/<backup>.tar.zst dumps/paperless-ngx-postgres.sql.zst |
     zstd -d | docker exec -i paperless-ngx-postgres psql -U paperless -d postgres
-docker compose up -d
+docker start paperless-ngx-redis paperless-ngx-gotenberg paperless-ngx-tika paperless-ngx-webserver
 ```
 
 Errors that the current user cannot be dropped or already exists are expected. Immich and TimescaleDB (Tracearr)

@@ -18,25 +18,15 @@
 #   is configured to use these services. These provide support for consuming
 #   Office documents (Word, Excel, PowerPoint and their LibreOffice counter-
 #   parts).
-#
-# To install and update paperless with this file, do the following:
-#
-# - Copy this file as 'docker-compose.yml' and the files 'docker-compose.env'
-#   and '.env' into a folder.
-# - Run 'docker compose pull'.
-# - Run 'docker compose up -d'.
-#
-# For more extensive installation and update instructions, refer to the
-# documentation.
 services:
   broker:
-    image: docker.io/library/redis:8
+    image: docker.io/library/redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
     container_name: paperless-ngx-redis
     restart: unless-stopped
     volumes:
       - /opt/appdata/paperless-ngx/data/broker/redisdata:/data
   db:
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     container_name: paperless-ngx-postgres
     restart: unless-stopped
     volumes:
@@ -46,7 +36,7 @@ services:
       POSTGRES_USER: paperless
       POSTGRES_PASSWORD: paperless
   webserver:
-    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9
     container_name: paperless-ngx-webserver
     restart: unless-stopped
     depends_on:
@@ -61,7 +51,7 @@ services:
       - /opt/appdata/paperless-ngx/data/webserver/media:/usr/src/paperless/media
       - /opt/appdata/paperless-ngx/data/export:/usr/src/paperless/export
       - /opt/appdata/paperless-ngx/data/consume:/usr/src/paperless/consume
-    env_file: docker-compose.env
+    env_file: /env/paperless-ngx/.env
     environment:
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBHOST: db
@@ -69,7 +59,7 @@ services:
       PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
   gotenberg:
-    image: docker.io/gotenberg/gotenberg:8.25
+    image: docker.io/gotenberg/gotenberg:8.25.1@sha256:f9104080d9a7ecab253fb5ebe75100329cf5699c33ec0448f2ea02d885dfde4b
     container_name: paperless-ngx-gotenberg
     restart: unless-stopped
     # The gotenberg chromium route is used to convert .eml files. We do not
@@ -79,7 +69,7 @@ services:
       - --chromium-disable-javascript=true
       - --chromium-allow-list=file:///tmp/.*
   tika:
-    image: docker.io/apache/tika:latest
+    image: docker.io/apache/tika:4.2.0@sha256:0f0fbd7f053a2a9941b816ce6d6974493f5527f40c4d3491f9c2cecec30e612c
     container_name: paperless-ngx-tika
     restart: unless-stopped
 networks: {}
