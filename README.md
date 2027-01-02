@@ -1,65 +1,83 @@
 # homelab-docker
 
-A collection of Docker-based services and helper scripts for managing a homelab environment.
-Includes interactive tools for initializing git config, managing NFS mounts, and starting/stopping services for this repository.
+Docker Compose files for my homelab, with helper scripts to set up a host, mount the NAS, manage services and
+back up app data.
 
----
+## Layout
 
-## Initial Environment Setup
+| Path | Contents |
+|---|---|
+| `services/<group>/<app>/compose.yaml` | One folder per app |
+| `justfile`, `just/` | Commands for managing services and backups |
+| `scripts/` | Host setup, NAS mounts and backups |
+| `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
-Before anything else, run the bootstrap script. This installs required packages (`nfs-common`, `cifs-utils`), installs [`just`](https://github.com/casey/just), and sets up shell aliases from `scripts/aliases.txt`.
+Each host runs one group, from a clone in `~/homelab-docker`:
+
+| Host | Group |
+|---|---|
+| `docker-core` | `core` |
+| `docker-arr` | `arr` |
+| `docker-media` | `media` |
+| `docker-data` | `data` |
+| `docker-downloader` | `download` |
+
+Every host also runs the Beszel agent. On `docker-core` it is part of `services/core/beszel`; the others run
+`services/core/beszel-agent`.
+
+**This repo is public.** Keep passwords, tokens and keys in `.env` files, which git ignores.
+
+## Set up a host
+
+1. Install packages, [`just`](https://github.com/casey/just) and shell aliases. This cannot be a `just` recipe,
+   because `just` may not be installed yet.
+
+   ```sh
+   ~/homelab-docker/scripts/init_environment.sh
+   source ~/.bashrc
+   ```
+
+2. Apply Git settings. This replaces `~/.gitconfig`.
+
+   ```sh
+   cd ~/homelab-docker/scripts/gitconfig
+   cp .gitconfig.template .gitconfig   # then fill in your name and email
+   ./setup.sh
+   ```
+
+3. Mount the NAS: see [scripts/nfs](scripts/nfs/README.md).
+
+4. Start the apps. If an app has a `.env.template`, copy it to `.env` and fill it in first.
+
+   ```sh
+   cd ~/homelab-docker
+   just up media
+   ```
+
+5. Schedule nightly backups: see [scripts/backup](scripts/backup/README.md).
+
+## Manage services
+
+Run `just` in this folder to list every command.
 
 ```sh
-chmod +x ~/homelab-docker/scripts/init_environment.sh
-~/homelab-docker/scripts/init_environment.sh
-```
-
-> **Note:** This must be run directly as a script — it cannot be run via `just init` since `just` itself may not be installed yet (chicken/egg problem).
-
-After it completes, activate the new aliases in your current shell:
-```sh
-source ~/.bashrc
-```
-
-### ⚙️ Initial Git Config Setup
-
-Script to apply Git settings for this repository defined in `/scripts/gitconfig/.gitconfig`
-```sh
-chmod +x ~/homelab-docker/scripts/gitconfig/setup.sh
-~/homelab-docker/scripts/gitconfig/setup.sh
-```
-
-### 📁 NFS Mount Manager
-
-Interactive script to mount, unmount, remount, or list NFS shares defined in scripts `/scripts/nfs/.env`.
-```sh
-chmod +x ~/homelab-docker/scripts/nfs/mount.sh
-~/homelab-docker/scripts/nfs/mount.sh
-```
-
----
-
-## Using `.env.template`
-
-Some scripts in this repository include a `.env.template` file.
-This file contains example variables and serves as a starting point for your own configuration.
-
-To use it, copy the template file:
-```sh
-cp .env.template .env
-```
-
-## Using `just`
-
-This repo includes a `justfile` for managing Docker services declaratively. Run `just` (or `just --list`) to see all available recipes, grouped by category.
-
-```sh
-just up arr              # start all services in the arr group
-just up arr sonarr       # start a specific app
-just down core           # stop all services in the core group
-just restart arr radarr  # restart a specific app
-just update arr          # pull latest images + restart for the arr group
+just up arr              # start every app in the arr group
+just up arr sonarr       # start one app
+just down core           # stop every app in the core group
+just restart arr radarr  # restart one app
+just update arr          # pull new images and recreate the running apps that changed
+just pull arr            # pull new images without restarting anything
 just status              # show running containers
-just status all          # show all containers, including stopped
-just logs sonarr         # show logs for an app (searches all groups)
+just status all          # show all containers, including stopped ones
+just logs sonarr         # follow an app's logs
+just prune               # remove every image that no container uses
+just backup              # back up this host now
+just backup-status       # show the next backup, the last result and saved backups
 ```
+
+For a whole group, `update` and `restart` skip apps that are not running. Name the app to include it.
+
+## Where app data goes
+
+Keep app data in `/opt/appdata/<app>/` and use that full path in `compose.yaml`. The nightly backup covers that
+folder and this repo's `.env` files, and nothing else. Photos, media and downloads stay on the NAS under `/media`.

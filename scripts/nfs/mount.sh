@@ -6,13 +6,14 @@ ENV_FILE="$SCRIPT_DIR/.env"
 
 # Load .env
 if [ -f "$ENV_FILE" ]; then
-    set -o allexport
+    # shellcheck source=/dev/null
     source "$ENV_FILE"
-    set +o allexport
 else
     echo "Missing env file: $ENV_FILE"
     exit 1
 fi
+
+CIFS_CREDENTIALS_FILE="${CIFS_CREDENTIALS_FILE:-/root/.smbServer}"
 
 # Ensure clients exist
 dpkg -s nfs-common >/dev/null 2>&1 || sudo apt install -y nfs-common
@@ -112,6 +113,21 @@ add_nfs_entry() {
     fi
 }
 
+# The password goes in a root-only file, because every user can read /etc/fstab.
+write_cifs_credentials() {
+    if [ -n "$CIFS_USERNAME" ] && [ -n "$CIFS_PASSWORD" ]; then
+        printf "username=%s\npassword=%s\n" "$CIFS_USERNAME" "$CIFS_PASSWORD" |
+            sudo install -m 600 -o root -g root /dev/stdin "$CIFS_CREDENTIALS_FILE"
+        echo "→ Saved CIFS credentials to $CIFS_CREDENTIALS_FILE"
+    elif sudo test -f "$CIFS_CREDENTIALS_FILE"; then
+        sudo chmod 600 "$CIFS_CREDENTIALS_FILE"
+        echo "→ Using existing $CIFS_CREDENTIALS_FILE"
+    else
+        echo "Set CIFS_USERNAME and CIFS_PASSWORD in $ENV_FILE"
+        exit 1
+    fi
+}
+
 add_cifs_entry() {
     local entry="$1"
     local share="${entry%%:*}"
@@ -119,7 +135,7 @@ add_cifs_entry() {
 
     sudo mkdir -p "$mountpoint"
 
-    local line="//$CIFS_SERVER/$share $mountpoint cifs username=$CIFS_USERNAME,password=$CIFS_PASSWORD,${CIFS_OPTIONS} 0 0"
+    local line="//$CIFS_SERVER/$share $mountpoint cifs credentials=$CIFS_CREDENTIALS_FILE,${CIFS_OPTIONS} 0 0"
 
     if grep -qs "^//$CIFS_SERVER/$share[[:space:]]" /etc/fstab; then
         echo "→ CIFS already in fstab: $share"
@@ -137,6 +153,7 @@ mount_all() {
 
     echo ""
     echo "=== Configuring CIFS mounts ==="
+    if [ "${#CIFS_MOUNTS[@]}" -gt 0 ]; then write_cifs_credentials; fi
     for entry in "${CIFS_MOUNTS[@]}"; do
         add_cifs_entry "$entry"
     done

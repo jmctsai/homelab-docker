@@ -1,6 +1,5 @@
-SERVICES_DIR := "services"
-
 import 'just/services.just'
+import 'just/backup.just'
 
 [private]
 default:

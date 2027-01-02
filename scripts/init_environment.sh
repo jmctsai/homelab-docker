@@ -4,14 +4,19 @@ set -euo pipefail
 # -----------------------------
 # Ensure packages are installed
 # -----------------------------
-for pkg in nfs-common cifs-utils; do
-    if ! dpkg -s "$pkg" >/dev/null 2>&1; then
-        echo "Installing $pkg..."
-        sudo apt install -y "$pkg"
-    else
+missing=()
+for pkg in nfs-common cifs-utils python3 zstd curl; do
+    if dpkg -s "$pkg" >/dev/null 2>&1; then
         echo "OK: $pkg"
+    else
+        missing+=("$pkg")
     fi
 done
+if ((${#missing[@]})); then
+    echo "Installing ${missing[*]}..."
+    sudo apt-get update
+    sudo apt-get install -y "${missing[@]}"
+fi
 
 # -----------------------------
 # Ensure just is installed
@@ -80,6 +85,6 @@ fi
 # -----------------------------
 # Final message
 # -----------------------------
-echo "bashrc initialized, aliases applied, and filesystem clients verified."
+echo "bashrc initialized, aliases applied, and packages verified."
 echo "NOTE: To activate aliases in this shell, run:"
 echo "  source ~/.bashrc"

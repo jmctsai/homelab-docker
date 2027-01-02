@@ -1,31 +1,23 @@
-# manual mount to linux environment
+# NAS mounts
 
-## Pre-requisite
-```
-mkdir -p /docker
+`mount.sh` mounts the NAS shares listed in `.env` and adds them to `/etc/fstab`, so they come back after a reboot.
+The NAS is at `10.123.20.99`, set as `NFS_SERVER` and `CIFS_SERVER` in `.env`.
 
-dpkg -s nfs-common >/dev/null 2>&1 || apt install -y nfs-common
-dpkg -s cifs-utils >/dev/null 2>&1 || apt install -y cifs-utils
-```
+| Share | Type | Mounted at |
+|---|---|---|
+| `/volume1/docker` | NFS | `/docker` |
+| `media` | CIFS (SMB) | `/media` |
 
-## Mount NFS volume
-```
-ENTRY="192.168.1.249:/volume1/docker /docker nfs nfsvers=4,rw,noatime,async,hard,intr,_netdev 0 0"
-
-# Check if entry already exists
-
-if ! grep -qF "192.168.1.249:/volume1/docker" /etc/fstab; then
-    echo "$ENTRY" | tee -a /etc/fstab
-    echo "Added NFS mount to /etc/fstab"
-else
-    echo "NFS entry already exists in /etc/fstab"
-fi
+```sh
+cd ~/homelab-docker/scripts/nfs
+cp .env.template .env   # then fill in CIFS_USERNAME and CIFS_PASSWORD
+./mount.sh
 ```
 
-## Verify + Reload
-```
-cat /etc/fstab
-mount -a
+The script asks what to do: mount, unmount, list or remount. Stop the apps that use a share before you unmount or
+remount it.
 
-systemctl daemon-reload
-```
+The CIFS password is saved in `/root/.smbServer`, which only root can read, because every user can read
+`/etc/fstab`. If you leave the username and password empty, the script uses the file that is already there.
+
+A share that is already in `/etc/fstab` is left as it is. To apply changed options, choose remount.
