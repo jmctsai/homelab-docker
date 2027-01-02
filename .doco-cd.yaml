@@ -8,7 +8,7 @@
 #   2. Add an entry under its host:
 #        name         The running Compose project name (docker compose ls -a).
 #                     A different name starts a second copy of the app.
-#        context      The host. Leave it out for core.
+#        context      The host. Core is "default", Docker's name for the local host.
 #        working_dir  The folder from step 1.
 #   Not ready for doco-cd: apps that keep data in a relative path (./data),
 #   and apps that need a .env file.
@@ -16,21 +16,24 @@
 # Freeze an app: add "pause: true" to its entry. It keeps running, without updates.
 
 # ======================================================================
-# core
+# core (context: default)
 # ======================================================================
 
 # doco-cd itself. Keep this entry.
 name: doco-cd
+context: default
 working_dir: bootstrap
 remove_orphans: false
 prune_images: false
 ---
 name: uptime_kuma
+context: default
 working_dir: deployments/uptime_kuma
 remove_orphans: false
 prune_images: false
 ---
 name: doco-cd-demo
+context: default
 working_dir: deployments/doco-cd-demo
 remove_orphans: false
 prune_images: false
