@@ -12,9 +12,6 @@ services:
     volumes:
       - /opt/appdata/bazarr/config:/config
       - /opt/appdata/bazarr/backups:/backups
-      - /media:/media # shared folder, replaces the separate media folders below once the app uses it
-      - /media/movies:/movies
-      - /media/shows:/shows
-      - /media/anime:/anime
+      - /media:/media # same paths as Sonarr and Radarr
     ports:
       - 6767:6767

@@ -13,9 +13,7 @@ services:
     volumes:
       - /opt/appdata/lidarr/config:/config
       - /opt/appdata/lidarr/backups:/backups
-      - /media:/media # shared folder, replaces the separate media folders below once the app uses it
-      - /media/downloads:/downloads
-      - /media/music:/music
+      - /media:/media # one mount, so imports are moves instead of copies
     ports:
       - 8686:8686
 
