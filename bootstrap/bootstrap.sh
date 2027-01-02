@@ -23,6 +23,7 @@ docker run --rm \
     -v /opt/appdata/doco-cd/docker:/root/.docker:ro \
     -v /opt/appdata/doco-cd/ssh:/root/.ssh:ro \
     -v /opt/appdata/doco-cd/env:/env:ro \
+    -v /root/homelab-docker/deployments:/deployments:ro \
     -e TZ=America/Vancouver \
     -e SELF_UPDATE_ENABLED=true \
     -e POLL_CONFIG_FILE=/poll-config.yaml \

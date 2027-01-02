@@ -21,6 +21,8 @@ services:
       - /opt/appdata/doco-cd/ssh:/root/.ssh:ro
       # Settings and secrets for the apps, not in Git. Used by env_files in .doco-cd.yaml.
       - /opt/appdata/doco-cd/env:/env:ro
+      # The .env files beside each compose.yaml. They are not in Git.
+      - /root/homelab-docker/deployments:/deployments:ro
     cap_drop:
       - ALL
     security_opt:
