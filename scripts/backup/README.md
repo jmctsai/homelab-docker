@@ -64,14 +64,16 @@ need extra steps, so follow their own restore guides and use this dump as the so
 
 ## Restore Uptime Kuma
 
-Restore its folder as above, but before you start it, remove the empty database folder. Uptime Kuma only creates a
-database if that folder does not exist:
+doco-cd deploys this app, so stop and start its container instead of using `docker compose`. Before you start it,
+remove the empty database folder. Uptime Kuma only creates a database if that folder does not exist:
 
 ```sh
+docker stop uptime-kuma
+mv /opt/appdata/uptime-kuma /opt/appdata/uptime-kuma.old
+tar --zstd --numeric-owner -xpf /docker/backup/appdata/<hostname>/<backup>.tar.zst -C /opt appdata/uptime-kuma
 rmdir /opt/appdata/uptime-kuma/data/mariadb
-cd ~/homelab-docker/services/core/uptime_kuma
-docker compose up -d   # then wait until it is healthy
+docker start uptime-kuma   # then wait until it is healthy
 tar --zstd -xOf /docker/backup/appdata/<hostname>/<backup>.tar.zst dumps/uptime-kuma.sql.zst |
     zstd -d | docker exec -i uptime-kuma mariadb --user=root --socket=/app/data/run/mariadb.sock
-docker compose restart
+docker restart uptime-kuma
 ```

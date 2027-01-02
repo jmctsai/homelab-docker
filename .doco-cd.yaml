@@ -29,3 +29,8 @@ remove_orphans: false
 prune_images: false
 environment:
   DEMO_HOST: downloader
+---
+name: uptime_kuma
+working_dir: deployments/uptime_kuma
+remove_orphans: false
+prune_images: false
