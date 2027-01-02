@@ -16,6 +16,9 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/appdata/doco-cd/data:/data
+      # Docker contexts and a dedicated SSH key for the other hosts.
+      - /opt/appdata/doco-cd/docker:/root/.docker:ro
+      - /opt/appdata/doco-cd/ssh:/root/.ssh:ro
     cap_drop:
       - ALL
     security_opt:

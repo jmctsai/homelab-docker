@@ -1,4 +1,5 @@
 # Throwaway app to test doco-cd. It keeps no data.
+# DEMO_HOST is set per host in .doco-cd.yaml.
 services:
   nginx:
     image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
@@ -19,4 +20,4 @@ services:
 configs:
   page:
     content: |
-      <h1>Hello from doco-cd</h1>
+      <h1>Hello from doco-cd on ${DEMO_HOST:-unknown}</h1>

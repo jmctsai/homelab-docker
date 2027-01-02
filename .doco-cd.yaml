@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://doco.cd/v0.146/schemas/deploy.schema.json
 # Every stack that doco-cd manages, one YAML document per stack, separated by "---".
 # doco-cd runs on core; stacks without "context" are deployed on core itself.
+# "context" is the Docker context of another host, reached over SSH.
 #
 # Before adding a stack:
 # - "name" must match the running Compose project name (docker compose ls -a).
@@ -11,3 +12,13 @@ name: doco-cd-demo
 working_dir: services/test/doco-cd-demo
 remove_orphans: false
 prune_images: false
+environment:
+  DEMO_HOST: core
+---
+name: doco-cd-demo
+context: downloader
+working_dir: services/test/doco-cd-demo
+remove_orphans: false
+prune_images: false
+environment:
+  DEMO_HOST: downloader
