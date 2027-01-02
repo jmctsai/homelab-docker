@@ -15,14 +15,13 @@ back up app data.
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
-All apps on `docker-core` are deployed by doco-cd. Each other host runs one group, from a clone in `~/homelab-docker`:
+All apps on `docker-core` and `docker-downloader` are deployed by doco-cd. Each other host runs one group, from a clone in `~/homelab-docker`:
 
 | Host | Group |
 |---|---|
 | `docker-arr` | `arr` |
 | `docker-media` | `media` |
 | `docker-data` | `data` |
-| `docker-downloader` | `download` |
 
 Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
 
