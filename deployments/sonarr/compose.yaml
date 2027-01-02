@@ -14,6 +14,7 @@ services:
     volumes:
       - /opt/appdata/sonarr/config:/config
       - /opt/appdata/sonarr/backups:/backups
+      - /media:/media # shared folder, replaces the separate media folders below once the app uses it
       - /media/downloads:/downloads
       - /media/shows:/shows
       - /media/anime:/anime
