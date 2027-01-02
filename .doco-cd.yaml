@@ -20,6 +20,7 @@
 #   Not ready for doco-cd: apps that keep data in a relative path (./data).
 #
 # Freeze an app: add "pause: true" to its entry. It keeps running, without updates.
+# An app that is not running yet stays off.
 #
 # Stop managing an app: delete its entry. Its containers keep running until you remove
 # them on the host: docker compose -p <name> down
@@ -74,6 +75,12 @@ working_dir: deployments/homepage
 name: nginx-proxy-manager
 context: default
 working_dir: deployments/nginx-proxy-manager
+---
+# Not running. Remove "pause: true" to start it.
+name: dockhand
+context: default
+working_dir: deployments/dockhand
+pause: true
 
 ---
 # ======================================================================
