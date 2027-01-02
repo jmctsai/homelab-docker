@@ -17,7 +17,6 @@ services:
       - /media/anime:/anime
       - /media/movies:/movies
       - /media/music:/music
-      - /media/music-yt:/music-yt
       # Alternative to the tmpfs below: disk-backed transcode dir
       # - /mnt/plex-transcode:/transcode
     tmpfs:
