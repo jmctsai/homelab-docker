@@ -15,11 +15,10 @@ back up app data.
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
-Each host runs one group, from a clone in `~/homelab-docker`:
+All apps on `docker-core` are deployed by doco-cd. Each other host runs one group, from a clone in `~/homelab-docker`:
 
 | Host | Group |
 |---|---|
-| `docker-core` | `core` |
 | `docker-arr` | `arr` |
 | `docker-media` | `media` |
 | `docker-data` | `data` |
@@ -66,7 +65,7 @@ Run `just` in this folder to list every command.
 ```sh
 just up arr              # start every app in the arr group
 just up arr sonarr       # start one app
-just down core           # stop every app in the core group
+just down media          # stop every app in the media group
 just restart arr radarr  # restart one app
 just update arr          # pull new images and recreate the running apps that changed
 just pull arr            # pull new images without restarting anything
