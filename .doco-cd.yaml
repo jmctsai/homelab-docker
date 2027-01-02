@@ -35,12 +35,21 @@ name: uptime_kuma
 context: default
 working_dir: deployments/uptime_kuma
 ---
+# The Beszel hub. Its Compose project is still called beszel.
 name: beszel
 context: default
-working_dir: deployments/beszel
+working_dir: deployments/beszel-server
 env_files:
-  - /env/beszel.env
-  - /env/core/beszel.env
+  - /env/core/beszel-server.env
+---
+name: beszel-agent
+context: default
+working_dir: deployments/beszel-agent
+env_files:
+  - /env/beszel-agent.env
+  - /env/core/beszel-agent.env
+depends_on:
+  - beszel
 
 ---
 # ======================================================================
@@ -51,8 +60,8 @@ name: beszel-agent
 context: arr
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel.env
-  - /env/arr/beszel.env
+  - /env/beszel-agent.env
+  - /env/arr/beszel-agent.env
 
 ---
 # ======================================================================
@@ -63,8 +72,8 @@ name: beszel-agent
 context: media
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel.env
-  - /env/media/beszel.env
+  - /env/beszel-agent.env
+  - /env/media/beszel-agent.env
 
 ---
 # ======================================================================
@@ -75,8 +84,8 @@ name: beszel-agent
 context: data
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel.env
-  - /env/data/beszel.env
+  - /env/beszel-agent.env
+  - /env/data/beszel-agent.env
 
 ---
 # ======================================================================
@@ -87,5 +96,5 @@ name: beszel-agent
 context: downloader
 working_dir: deployments/beszel-agent
 env_files:
-  - /env/beszel.env
-  - /env/downloader/beszel.env
+  - /env/beszel-agent.env
+  - /env/downloader/beszel-agent.env

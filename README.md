@@ -25,8 +25,7 @@ Each host runs one group, from a clone in `~/homelab-docker`:
 | `docker-data` | `data` |
 | `docker-downloader` | `download` |
 
-Every host also runs the Beszel agent. On `docker-core` it is part of `deployments/beszel`; the others run
-`deployments/beszel-agent`.
+Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-server` on `docker-core`.
 
 **This repo is public.** Keep passwords, tokens and keys in `.env` files, which git ignores. For apps deployed by
 doco-cd, keep them in `/opt/appdata/doco-cd/env` on `docker-core`.
