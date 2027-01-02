@@ -9,8 +9,12 @@ Needs root, `python3`, `zstd`, and `/docker` mounted from the NAS. Each host nee
 ~/homelab-docker/scripts/backup/appdata.sh
 ```
 
-**Not covered:** data outside `/opt/appdata`, and Postgres or MariaDB databases. The script warns when it
-finds one of those databases in `/opt/appdata`. Back them up with `pg_dump` or `mariadb-dump`.
+Every running Postgres container is dumped to `dumps/<container>.sql.zst` in the archive. Its raw data files are
+left out, because a copy made while Postgres runs cannot be trusted. If a dump fails, everything else is still
+saved, no old backups are removed, and the script ends with an error.
+
+**Not covered:** data outside `/opt/appdata`, such as photos and media, and MariaDB or MySQL databases, which
+only cause a warning.
 
 ## Schedule it nightly
 
@@ -39,3 +43,20 @@ docker compose up -d
 ```
 
 `.env` files are stored in the archive under their path in this repo, such as `services/core/homepage/.env`.
+
+## Restore a Postgres database
+
+Restore the app's folder as above, but do not start the whole app yet. Its database folder is empty in the
+archive, so Postgres creates a new database when it starts. Use the same Postgres image as before, start only the
+database, load the dump, then start the rest:
+
+```sh
+cd ~/homelab-docker/services/data/paperless-ngx
+docker compose up -d db   # the database service in compose.yaml
+tar --zstd -xOf /docker/backup/appdata/<hostname>/<backup>.tar.zst dumps/paperless-ngx-postgres.sql.zst |
+    zstd -d | docker exec -i paperless-ngx-postgres psql -U paperless -d postgres
+docker compose up -d
+```
+
+Errors that the current user cannot be dropped or already exists are expected. Immich and TimescaleDB (Tracearr)
+need extra steps, so follow their own restore guides and use this dump as the source.
