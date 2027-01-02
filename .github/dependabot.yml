@@ -47,6 +47,11 @@ updates:
           - connorgallopo/tracearr
           - redis
     ignore:
+      # No PRs for patch updates such as 2.11.5 to 2.11.6, only for 2.11 to 2.12 and up.
+      # Patches with security fixes are skipped too, so update by hand when one matters.
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-patch
       # Tracearr's database. A new PostgreSQL major version cannot read the existing data.
       # Update it by hand when Tracearr's release notes ask for it.
       - dependency-name: timescale/timescaledb-ha
