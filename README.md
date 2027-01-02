@@ -15,7 +15,7 @@ Docker Compose files for my homelab, with helper scripts to set up a host, mount
 
 All apps are deployed by doco-cd. Each host has a clone of this repo in `~/homelab-docker`, for backups and scripts.
 
-Every host except `docker-doco` also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
+Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
 
 **This repo is public.** Keep passwords, tokens and keys in `/opt/appdata/doco-cd/env/<app>/.env` on
 `docker-doco`, never in this repo.
