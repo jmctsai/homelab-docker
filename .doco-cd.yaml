@@ -105,6 +105,20 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel-agent/.env
   - /env/beszel-agent/media.env
+---
+name: jellyfin
+context: media
+working_dir: deployments/jellyfin
+env_files:
+  - /env/jellyfin/.env
+---
+name: musicassistant
+context: media
+working_dir: deployments/musicassistant
+---
+name: plex
+context: media
+working_dir: deployments/plex
 
 ---
 # ======================================================================

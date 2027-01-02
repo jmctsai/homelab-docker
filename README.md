@@ -15,12 +15,11 @@ back up app data.
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
-All apps on `docker-core` and `docker-downloader` are deployed by doco-cd. Each other host runs one group, from a clone in `~/homelab-docker`:
+All apps on `docker-core`, `docker-media` and `docker-downloader` are deployed by doco-cd. Each other host runs one group, from a clone in `~/homelab-docker`:
 
 | Host | Group |
 |---|---|
 | `docker-arr` | `arr` |
-| `docker-media` | `media` |
 | `docker-data` | `data` |
 
 Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `deployments/beszel-hub` on `docker-core`.
@@ -52,7 +51,7 @@ doco-cd, keep them in `/opt/appdata/doco-cd/env` on `docker-core`.
 
    ```sh
    cd ~/homelab-docker
-   just up media
+   just up arr
    ```
 
 5. Schedule nightly backups: see [scripts/backup](scripts/backup/README.md).
@@ -64,7 +63,7 @@ Run `just` in this folder to list every command.
 ```sh
 just up arr              # start every app in the arr group
 just up arr sonarr       # start one app
-just down media          # stop every app in the media group
+just down data           # stop every app in the data group
 just restart arr radarr  # restart one app
 just update arr          # pull new images and recreate the running apps that changed
 just pull arr            # pull new images without restarting anything
