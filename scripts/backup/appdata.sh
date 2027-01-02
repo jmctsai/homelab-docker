@@ -61,7 +61,10 @@ host_path() {
 dump_postgres() {
     local id=$1 name=$2 datadir raw need free file
     file=$stage/dumps/$name.sql.zst
-    datadir=$(docker exec "$id" sh -c 'cd "$PGDATA" && test -f PG_VERSION && pwd -P') ||
+    # Ask Postgres itself: some images (Immich) do not run from the folder in $PGDATA.
+    # shellcheck disable=SC2016 # expanded inside the container
+    datadir=$(docker exec "$id" sh -c 'dir=$(PGPASSWORD=$POSTGRES_PASSWORD psql -X --no-password -U "${POSTGRES_USER:-postgres}" -d postgres -Atc "SHOW data_directory") &&
+        cd "$dir" && test -f PG_VERSION && pwd -P') ||
         { fail "$name: no Postgres data folder found"; return; }
     raw=$(host_path "$id" "$datadir")
     if [[ -n $raw && -d $raw ]]; then
