@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-set -e
+# Sets up the NAS shares from .env in /etc/fstab. To fix a dropped connection, use `just remount <path>`.
+set -euo pipefail
+
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ENV_FILE="$SCRIPT_DIR/.env"
+ENV_FILE="${ENV_FILE:-$SCRIPT_DIR/.env}"
 
-# Load .env
+# shellcheck source=scripts/nfs/shares.sh
+source "$SCRIPT_DIR/shares.sh"
+
+NFS_MOUNTS=()
+CIFS_MOUNTS=()
 if [ -f "$ENV_FILE" ]; then
     # shellcheck source=/dev/null
     source "$ENV_FILE"
@@ -16,111 +23,33 @@ fi
 CIFS_CREDENTIALS_FILE="${CIFS_CREDENTIALS_FILE:-/root/.smbServer}"
 
 # Ensure clients exist
-dpkg -s nfs-common >/dev/null 2>&1 || sudo apt install -y nfs-common
-dpkg -s cifs-utils >/dev/null 2>&1 || sudo apt install -y cifs-utils
+dpkg -s nfs-common >/dev/null 2>&1 || apt install -y nfs-common
+dpkg -s cifs-utils >/dev/null 2>&1 || apt install -y cifs-utils
+
+# The fstab line and mountpoint of every share in .env
+LINES=()
+MOUNTPOINTS=()
+for entry in "${NFS_MOUNTS[@]}"; do
+    MOUNTPOINTS+=("${entry##*:}")
+    LINES+=("$NFS_SERVER:${entry%%:*} ${entry##*:} nfs $NFS_OPTIONS 0 0")
+done
+for entry in "${CIFS_MOUNTS[@]}"; do
+    MOUNTPOINTS+=("${entry##*:}")
+    LINES+=("//$CIFS_SERVER/${entry%%:*} ${entry##*:} cifs credentials=$CIFS_CREDENTIALS_FILE,$CIFS_OPTIONS 0 0")
+done
 
 # -------------------------
 # Helper functions
 # -------------------------
 
-list_mounts() {
-    echo "=== NFS Mounts ==="
-    for entry in "${NFS_MOUNTS[@]}"; do
-        local mountpoint="${entry##*:}"
-        mount | grep -E "on ${mountpoint} type nfs" || echo "Not mounted: $mountpoint"
-    done
-
-    echo ""
-    echo "=== CIFS Mounts ==="
-    for entry in "${CIFS_MOUNTS[@]}"; do
-        local mountpoint="${entry##*:}"
-        mount | grep -E "on ${mountpoint} type cifs" || echo "Not mounted: $mountpoint"
-    done
-}
-
-remove_nfs_entry() {
-    local entry="$1"
-    local export="${entry%%:*}"
-
-    if grep -qs "^$NFS_SERVER:$export[[:space:]]" /etc/fstab; then
-        echo "→ Removing NFS from fstab: $export"
-        sudo sed -i "\|$NFS_SERVER:$export[[:space:]]|d" /etc/fstab
-    else
-        echo "→ Not in fstab: $export"
-    fi
-}
-
-remove_cifs_entry() {
-    local entry="$1"
-    local share="${entry%%:*}"
-
-    if grep -qs "^//$CIFS_SERVER/$share[[:space:]]" /etc/fstab; then
-        echo "→ Removing CIFS from fstab: $share"
-        sudo sed -i "\|//$CIFS_SERVER/$share[[:space:]]|d" /etc/fstab
-    else
-        echo "→ Not in fstab: $share"
-    fi
-}
-
-unmount_all() {
-    echo "=== Unmounting NFS ==="
-    for entry in "${NFS_MOUNTS[@]}"; do
-        local mountpoint="${entry##*:}"
-
-        if mountpoint -q "$mountpoint"; then
-            echo "→ Unmounting $mountpoint"
-            sudo umount "$mountpoint"
-        else
-            echo "→ Not mounted: $mountpoint"
-        fi
-
-        remove_nfs_entry "$entry"
-    done
-
-    echo ""
-    echo "=== Unmounting CIFS ==="
-    for entry in "${CIFS_MOUNTS[@]}"; do
-        local mountpoint="${entry##*:}"
-
-        if mountpoint -q "$mountpoint"; then
-            echo "→ Unmounting $mountpoint"
-            sudo umount "$mountpoint"
-        else
-            echo "→ Not mounted: $mountpoint"
-        fi
-
-        remove_cifs_entry "$entry"
-    done
-
-    echo "Reloading systemd daemon..."
-    sudo systemctl daemon-reload
-}
-
-add_nfs_entry() {
-    local entry="$1"
-    local export="${entry%%:*}"
-    local mountpoint="${entry##*:}"
-
-    sudo mkdir -p "$mountpoint"
-
-    local line="$NFS_SERVER:$export $mountpoint nfs ${NFS_OPTIONS} 0 0"
-
-    if grep -qs "^$NFS_SERVER:$export[[:space:]]" /etc/fstab; then
-        echo "→ NFS already in fstab: $export"
-    else
-        echo "→ Adding NFS: $export → $mountpoint"
-        echo "$line" | sudo tee -a /etc/fstab >/dev/null
-    fi
-}
-
 # The password goes in a root-only file, because every user can read /etc/fstab.
 write_cifs_credentials() {
-    if [ -n "$CIFS_USERNAME" ] && [ -n "$CIFS_PASSWORD" ]; then
+    if [ -n "${CIFS_USERNAME:-}" ] && [ -n "${CIFS_PASSWORD:-}" ]; then
         printf "username=%s\npassword=%s\n" "$CIFS_USERNAME" "$CIFS_PASSWORD" |
-            sudo install -m 600 -o root -g root /dev/stdin "$CIFS_CREDENTIALS_FILE"
+            install -m 600 -o root -g root /dev/stdin "$CIFS_CREDENTIALS_FILE"
         echo "→ Saved CIFS credentials to $CIFS_CREDENTIALS_FILE"
-    elif sudo test -f "$CIFS_CREDENTIALS_FILE"; then
-        sudo chmod 600 "$CIFS_CREDENTIALS_FILE"
+    elif [ -f "$CIFS_CREDENTIALS_FILE" ]; then
+        chmod 600 "$CIFS_CREDENTIALS_FILE"
         echo "→ Using existing $CIFS_CREDENTIALS_FILE"
     else
         echo "Set CIFS_USERNAME and CIFS_PASSWORD in $ENV_FILE"
@@ -128,39 +57,96 @@ write_cifs_credentials() {
     fi
 }
 
-add_cifs_entry() {
-    local entry="$1"
-    local share="${entry%%:*}"
-    local mountpoint="${entry##*:}"
+# Replaces the line of each share in .env, or removes it. Other lines stay as they are.
+update_fstab() {
+    local action=$1 new i backup errors
+    new=$(mktemp)
+    cp "$FSTAB" "$new"
+    for i in "${!LINES[@]}"; do
+        line="${LINES[$i]}" awk -v path="${MOUNTPOINTS[$i]}" -v action="$action" '
+            $1 !~ /^#/ && $2 == path { if (action == "set" && !done) print ENVIRON["line"]; done = 1; next }
+            { print }
+            END { if (action == "set" && !done) print ENVIRON["line"] }
+        ' "$new" >"$new.next"
+        mv "$new.next" "$new"
+    done
 
-    sudo mkdir -p "$mountpoint"
-
-    local line="//$CIFS_SERVER/$share $mountpoint cifs credentials=$CIFS_CREDENTIALS_FILE,${CIFS_OPTIONS} 0 0"
-
-    if grep -qs "^//$CIFS_SERVER/$share[[:space:]]" /etc/fstab; then
-        echo "→ CIFS already in fstab: $share"
+    if cmp -s "$FSTAB" "$new"; then
+        echo "→ $FSTAB is already up to date"
+    elif findmnt --verify --tab-file "$FSTAB" >/dev/null 2>&1 && ! errors=$(findmnt --verify --tab-file "$new" 2>&1); then
+        rm "$new"
+        echo "$errors"
+        echo "The new fstab has errors, so $FSTAB was not changed."
+        exit 1
     else
-        echo "→ Adding CIFS: $share → $mountpoint"
-        echo "$line" | sudo tee -a /etc/fstab >/dev/null
+        backup="$FSTAB.$(date +%Y-%m-%d_%H%M%S)"
+        cp -p --backup=numbered "$FSTAB" "$backup"
+        cat "$new" >"$FSTAB"
+        echo "→ Updated $FSTAB (previous version: $backup)"
+    fi
+    rm "$new"
+    systemctl daemon-reload
+}
+
+# Stops before anything is changed if a share is in use
+require_unused() {
+    local path users busy=0
+    for path in "${MOUNTPOINTS[@]}"; do
+        users=$(containers_using "$path") || { echo "Cannot list the containers, so nothing was changed."; exit 1; }
+        users+=$(processes_using "$path" | sed 's/^/\n/')
+        users=$(sed '/^$/d' <<<"$users")
+        if [ -n "$users" ]; then
+            printf '%s is in use by:\n%s\n' "$path" "$users"
+            busy=1
+        fi
+    done
+    if [ "$busy" = 1 ]; then
+        echo "Nothing was changed. Stop these first."
+        exit 1
     fi
 }
 
 mount_all() {
-    echo "=== Configuring NFS mounts ==="
-    for entry in "${NFS_MOUNTS[@]}"; do
-        add_nfs_entry "$entry"
+    local path
+    for path in "${MOUNTPOINTS[@]}"; do
+        # A dead share cannot be read, but its folder exists
+        has_any_mount "$path" || mkdir -p "$path"
     done
-
-    echo ""
-    echo "=== Configuring CIFS mounts ==="
     if [ "${#CIFS_MOUNTS[@]}" -gt 0 ]; then write_cifs_credentials; fi
-    for entry in "${CIFS_MOUNTS[@]}"; do
-        add_cifs_entry "$entry"
+    update_fstab set
+    for path in "${MOUNTPOINTS[@]}"; do
+        if is_mounted "$path"; then
+            echo "→ Already mounted: $path (to apply changed options, choose remount)"
+        else
+            reconnect "$path"
+        fi
     done
-
     echo ""
-    echo "Running mount -a..."
-    sudo mount -a
+    check_shares
+}
+
+remount_all() {
+    local path
+    require_unused
+    if [ "${#CIFS_MOUNTS[@]}" -gt 0 ]; then write_cifs_credentials; fi
+    update_fstab set
+    for path in "${MOUNTPOINTS[@]}"; do
+        mkdir -p "$path" 2>/dev/null || true
+        reconnect "$path"
+    done
+    echo ""
+    check_shares
+}
+
+unmount_all() {
+    local path
+    require_unused
+    for path in "${MOUNTPOINTS[@]}"; do
+        systemctl stop "$(automount_unit "$path")" 2>/dev/null || true
+        if has_any_mount "$path"; then umount "$path"; fi
+        echo "→ Unmounted $path"
+    done
+    update_fstab remove
 }
 
 # -------------------------
@@ -180,7 +166,7 @@ read -rp "Enter choice: " choice
 case "$choice" in
     1) mount_all ;;
     2) unmount_all ;;
-    3) list_mounts ;;
-    4) unmount_all; mount_all ;;
+    3) check_shares ;;
+    4) remount_all ;;
     *) echo "Invalid choice"; exit 1 ;;
 esac
