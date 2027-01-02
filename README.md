@@ -26,14 +26,14 @@ Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `d
    because `just` may not be installed yet.
 
    ```sh
-   ~/homelab-docker/scripts/init_environment.sh
+   ~/homelab-docker/scripts/init/environment.sh
    source ~/.bashrc
    ```
 
 2. Apply Git settings. This replaces `~/.gitconfig`.
 
    ```sh
-   cd ~/homelab-docker/scripts/gitconfig
+   cd ~/homelab-docker/scripts/init/gitconfig
    cp .gitconfig.template .gitconfig   # then fill in your name and email
    ./setup.sh
    ```
