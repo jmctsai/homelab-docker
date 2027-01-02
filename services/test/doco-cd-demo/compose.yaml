@@ -20,4 +20,4 @@ services:
 configs:
   page:
     content: |
-      <h1>Hello from doco-cd on ${DEMO_HOST:-unknown}</h1>
+      <h1>GitOps works: deployed by doco-cd on ${DEMO_HOST:-unknown}</h1>
