@@ -2,7 +2,8 @@
 # One-time install of doco-cd on core, adapted from examples/self-updating/bootstrap.sh
 # in kimdre/doco-cd. Afterwards doco-cd updates itself from this repo.
 #
-# Needs /opt/appdata/doco-cd/docker (Docker contexts) and /opt/appdata/doco-cd/ssh (SSH key).
+# Needs these folders in /opt/appdata/doco-cd: docker (Docker contexts), ssh (SSH key) and
+# env (settings and secrets for the apps).
 # It watches the branch in poll-config.yaml.
 set -euo pipefail
 
@@ -21,6 +22,7 @@ docker run --rm \
     -v /opt/appdata/doco-cd/data:/data \
     -v /opt/appdata/doco-cd/docker:/root/.docker:ro \
     -v /opt/appdata/doco-cd/ssh:/root/.ssh:ro \
+    -v /opt/appdata/doco-cd/env:/env:ro \
     -e TZ=America/Vancouver \
     -e SELF_UPDATE_ENABLED=true \
     -e POLL_CONFIG_FILE=/poll-config.yaml \

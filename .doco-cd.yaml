@@ -10,8 +10,12 @@
 #                     A different name starts a second copy of the app.
 #        context      The host. Core is "default", Docker's name for the local host.
 #        working_dir  The folder from step 1.
-#   Not ready for doco-cd: apps that keep data in a relative path (./data),
-#   and apps that need a .env file.
+#        env_files    Only if the app needs settings or secrets that are not in Git.
+#                     /env is /opt/appdata/doco-cd/env on core, for every host:
+#                       /env/<app>.env         the same on every host
+#                       /env/<host>/<app>.env  for one host
+#                     Create the files before you merge. A missing file is an error.
+#   Not ready for doco-cd: apps that keep data in a relative path (./data).
 #
 # Freeze an app: add "pause: true" to its entry. It keeps running, without updates.
 
