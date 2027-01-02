@@ -50,6 +50,10 @@ env_files:
   - /env/core/beszel-agent.env
 depends_on:
   - beszel-hub
+---
+name: isponsorblocktv
+context: default
+working_dir: deployments/isponsorblocktv
 
 ---
 # ======================================================================
