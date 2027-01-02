@@ -4,8 +4,7 @@ name: doco-cd # must match .doco-cd.yaml
 
 services:
   doco-cd:
-    # Pinned by tag + digest. Update both together.
-    image: ghcr.io/kimdre/doco-cd:0.146.0@sha256:f1e08e724653f290d4dc5fd08bcf9dd93bd538993eb1917d86e9331be4b73ad6
+    image: ghcr.io/kimdre/doco-cd:0.146.0
     # No container_name or host ports, so an update can start the new version first.
     restart: unless-stopped
     environment:

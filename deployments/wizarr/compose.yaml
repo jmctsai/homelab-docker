@@ -1,7 +1,7 @@
 ---
 services:
   wizarr:
-    image: ghcr.io/wizarrrr/wizarr:v2027.1.0@sha256:05279ea2f9877a57a42f4f2919b5ececa6073d93ad0daa1c9d613fbc722faf9f
+    image: ghcr.io/wizarrrr/wizarr:v2027.1.0
     container_name: wizarr
     restart: unless-stopped
     ports:

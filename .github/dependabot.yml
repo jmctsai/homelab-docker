@@ -1,5 +1,7 @@
-# Opens a PR when a pinned image has a new version. Merging it deploys the update,
-# because doco-cd watches main.
+# Opens a PR when an image has a new version. Merging it deploys the update, because
+# doco-cd watches main.
+# Images use a plain version tag such as 4.0.20, without a digest (@sha256:...) or build
+# number (-ls12). With either one, every rebuild of the same version opens a PR too.
 version: 2
 updates:
   - package-ecosystem: docker-compose
@@ -55,9 +57,15 @@ updates:
       - dependency-name: library/postgres
         update-types:
           - version-update:semver-major
-      # Old Sonarr 2.0 images are tagged 5.14-2.0..., which looks newer than 4.0.
-      # Update to Sonarr 5 by hand once it is stable.
+      # These have old tags that look newer than the real version: Sonarr 5.14,
+      # qBittorrent 20.04.1 and Tautulli 2021.12.16. Update major versions by hand.
       - dependency-name: linuxserver/sonarr
+        update-types:
+          - version-update:semver-major
+      - dependency-name: linuxserver/qbittorrent
+        update-types:
+          - version-update:semver-major
+      - dependency-name: linuxserver/tautulli
         update-types:
           - version-update:semver-major
       # Paperless 3.6 does not support Gotenberg 9. Remove this once its release notes do.

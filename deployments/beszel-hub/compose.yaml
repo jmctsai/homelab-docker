@@ -3,7 +3,7 @@
 # The values come from env_files in .doco-cd.yaml.
 services:
   beszel-hub:
-    image: henrygd/beszel:0.22.0@sha256:656c76dd6673ad5ae6455b1eb467f681145822bcaa9269bf7c6841e6241a9fe4
+    image: henrygd/beszel:0.22.0
     container_name: beszel-hub
     restart: unless-stopped
     environment:

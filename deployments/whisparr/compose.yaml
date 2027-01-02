@@ -1,7 +1,7 @@
 ---
 services:
   whisparr:
-    image: ghcr.io/whisparr/whisparr:v5-develop-5.0.0-develop.646@sha256:960ea541bb2ebc30787a2dd9964af6f56a5dd5582a81582b7f9547aecd966e5a
+    image: ghcr.io/whisparr/whisparr:v5-develop-5.0.0-develop.646
     container_name: whisparr
     environment:
       - PUID=1000

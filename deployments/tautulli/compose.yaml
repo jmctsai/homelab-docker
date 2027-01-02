@@ -1,6 +1,6 @@
 services:
   tautulli:
-    image: lscr.io/linuxserver/tautulli:v2.19.1-ls253@sha256:f7b4f820aace9cad346770bbd70da6329cf3acebac75534fe61cf8fae2d2262b
+    image: lscr.io/linuxserver/tautulli:2.19.1
     container_name: tautulli
     restart: unless-stopped
     environment:

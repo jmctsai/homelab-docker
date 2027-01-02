@@ -26,7 +26,7 @@
 
 services:
   tracearr:
-    image: ghcr.io/connorgallopo/tracearr:3.5.0@sha256:6af09827a7b955f0da1592e610f2a906a248fbec7dbef3414d3c39f8bb0e1df9
+    image: ghcr.io/connorgallopo/tracearr:3.5.0
     container_name: tracearr
     ports:
       - "${PORT:-3000}:3000"
@@ -82,7 +82,7 @@ services:
       - tracearr-network
 
   redis:
-    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    image: redis:8.12.2-alpine
     container_name: tracearr-redis
     command: redis-server --appendonly yes
     volumes:

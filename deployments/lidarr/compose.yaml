@@ -1,6 +1,6 @@
 services:
   lidarr:
-    image: lscr.io/linuxserver/lidarr:nightly-4.0.0.5326-ls236@sha256:2cd98109c02150876f4e422da897b47d119bcc4eb1969b433beebcacd52db1db
+    image: lscr.io/linuxserver/lidarr:nightly-4.0.0.5326-ls236
     # image: blampe/lidarr:latest
     container_name: lidarr
     restart: unless-stopped
@@ -20,7 +20,7 @@ services:
 
   slskd:
     container_name: slskd
-    image: slskd/slskd:0.26.2@sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843
+    image: slskd/slskd:0.26.2
     restart: unless-stopped
     environment:
       - PUID=1000
