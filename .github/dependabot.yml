@@ -8,13 +8,42 @@ updates:
       - /deployments/*
     schedule:
       interval: weekly
+    # One PR per app. An app with one image needs no group. For an app with more, list
+    # its images here, named as in Dependabot's PR titles: no registry and no tag.
+    # A group covers every folder, so an image must belong to only one app.
     groups:
+      3dprint:
+        patterns:
+          - donkie/spoolman
+          - sargonas/filabridge
       beszel: # the hub and the agents in one PR
         patterns:
           - henrygd/beszel*
       immich: # the server and machine learning in one PR
         patterns:
           - immich-app/immich-*
+      lidarr:
+        patterns:
+          - linuxserver/lidarr
+          - slskd/slskd
+      paperless-ngx:
+        patterns:
+          - paperless-ngx/paperless-ngx
+          - gotenberg/gotenberg
+          - apache/tika
+          - library/postgres
+          - library/redis # Tracearr's is "redis", so the two stay apart
+      profilarr:
+        patterns:
+          - dictionarry-hub/profilarr*
+      qbittorrent:
+        patterns:
+          - linuxserver/qbittorrent
+          - qmcgaw/gluetun
+      tracearr:
+        patterns:
+          - connorgallopo/tracearr
+          - redis
     ignore:
       # Tracearr's database. A new PostgreSQL major version cannot read the existing data.
       # Update it by hand when Tracearr's release notes ask for it.
