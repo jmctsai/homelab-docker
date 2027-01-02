@@ -1,22 +1,22 @@
 # Throwaway app to test doco-cd. It keeps no data.
-# v1.0.0 shows a blue page, v1.1.0 a green one.
 services:
-  app:
-    image: ghcr.io/timothystewart6/doco-cd-demo:v1.0.0@sha256:21b2491b30e42fa6e492bbaf1b3fd3d72f0503919e4b8761e3bb582f35028cfb
+  nginx:
+    image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
     container_name: doco-cd-demo
     restart: unless-stopped
-    environment:
-      DOCKER_HOST_NAME: core
-      WELCOME_MESSAGE: Hello World
     ports:
-      - "8080:8080"
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+      - "8080:80"
+    configs:
+      - source: page
+        target: /usr/share/nginx/html/index.html
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 10s
       timeout: 3s
       retries: 3
       start_period: 5s
+
+configs:
+  page:
+    content: |
+      <h1>Hello from doco-cd</h1>
