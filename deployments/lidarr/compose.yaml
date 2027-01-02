@@ -1,6 +1,6 @@
 services:
   lidarr:
-    image: lscr.io/linuxserver/lidarr:nightly-4.0.0.5326-ls236
+    image: lscr.io/linuxserver/lidarr:4.0.0-nightly
     # image: blampe/lidarr:latest
     container_name: lidarr
     restart: unless-stopped
