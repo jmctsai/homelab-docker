@@ -20,13 +20,13 @@
 #   parts).
 services:
   broker:
-    image: docker.io/library/redis:8.12.2@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
+    image: docker.io/library/redis:8.12.2
     container_name: paperless-ngx-redis
     restart: unless-stopped
     volumes:
       - /opt/appdata/paperless-ngx/data/broker/redisdata:/data
   db:
-    image: docker.io/library/postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    image: docker.io/library/postgres:18.7
     container_name: paperless-ngx-postgres
     restart: unless-stopped
     volumes:
@@ -36,7 +36,7 @@ services:
       POSTGRES_USER: paperless
       POSTGRES_PASSWORD: paperless
   webserver:
-    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3@sha256:51992fd0d2b070a52c55b389025ee13d80991f05828f3c07b360e15d6a58b517
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
     container_name: paperless-ngx-webserver
     restart: unless-stopped
     depends_on:
@@ -59,7 +59,7 @@ services:
       PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
       PAPERLESS_TIKA_ENDPOINT: http://tika:9998
   gotenberg:
-    image: docker.io/gotenberg/gotenberg:8.38.0@sha256:c36cdd730893e3941d27a196ff8b68675e473642d067ec7ee3668b9adaa37b75
+    image: docker.io/gotenberg/gotenberg:8.38.0
     container_name: paperless-ngx-gotenberg
     restart: unless-stopped
     # The gotenberg chromium route is used to convert .eml files. We do not
@@ -69,7 +69,7 @@ services:
       - --chromium-disable-javascript=true
       - --chromium-allow-list=file:///tmp/.*
   tika:
-    image: docker.io/apache/tika:4.3.0-1@sha256:12c38d08541b5cfc5b2da7c1da8f561444fefed96a34ced42d3241c98f073864
+    image: docker.io/apache/tika:4.3.0
     container_name: paperless-ngx-tika
     restart: unless-stopped
 networks: {}

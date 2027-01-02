@@ -1,6 +1,6 @@
 services:
   spoolman:
-    image: ghcr.io/donkie/spoolman:0.27.1@sha256:1ebb4f6a62c2e72a07f18b07ebfdbd96322f5bc2eb72570af3088f68d7c393b1
+    image: ghcr.io/donkie/spoolman:0.27.1
     restart: unless-stopped
     user: "1000:1000"
     volumes:
@@ -13,7 +13,7 @@ services:
       - TZ=America/Vancouver
 
   filabridge:
-    image: ghcr.io/sargonas/filabridge:1.4.2@sha256:91520d5ddef347017f04c226da406ac7fa60f9f28052cbe9f8c56c64cae7db70
+    image: ghcr.io/sargonas/filabridge:1.4.2
     user: "1000:1000"
     ports:
       - "5000:5000"

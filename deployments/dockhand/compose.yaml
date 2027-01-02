@@ -1,6 +1,6 @@
 services:
   dockhand:
-    image: fnsys/dockhand:v1.0.62@sha256:ec63e06a52b4050c239f21a7d2206d4eb126a51193d71b5d68a8d69cbf83371f
+    image: fnsys/dockhand:v1.0.62
     container_name: dockhand
     restart: unless-stopped
     ports:

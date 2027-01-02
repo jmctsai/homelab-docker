@@ -1,6 +1,6 @@
 services:
   maintainerr:
-    image: ghcr.io/maintainerr/maintainerr:3.36.0@sha256:ed961c3beeaffe85a5863f18deee58a73ab9877041f6724770aca10efe054b56
+    image: ghcr.io/maintainerr/maintainerr:3.36.0
     container_name: maintainerr
     restart: unless-stopped
     volumes:
