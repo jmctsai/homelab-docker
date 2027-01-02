@@ -14,7 +14,7 @@ services:
       - TZ=America/Vancouver
     volumes:
       - /opt/appdata/cleanuparr/config:/config
-      - /downloads:/downloads
+      - /media/downloads:/downloads
 
     # Health check configuration
     healthcheck:
