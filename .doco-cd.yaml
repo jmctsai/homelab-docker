@@ -129,3 +129,19 @@ working_dir: deployments/beszel-agent
 env_files:
   - /env/beszel-agent/.env
   - /env/beszel-agent/downloader.env
+---
+name: nzbhydra2
+context: downloader
+working_dir: deployments/nzbhydra2
+---
+name: qbittorrent
+context: downloader
+working_dir: deployments/qbittorrent
+env_files:
+  - /env/qbittorrent/.env
+# Do not restart the VPN container alone: qBittorrent uses its network and would lose it.
+reconciliation: false
+---
+name: sabnzbd
+context: downloader
+working_dir: deployments/sabnzbd
