@@ -38,7 +38,7 @@ Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `d
    ./setup.sh
    ```
 
-3. Mount the NAS: see [scripts/nfs](scripts/nfs/README.md).
+3. Mount the NAS: see [scripts/nas](scripts/nas/README.md).
 
 4. Give doco-cd access over SSH, and add the apps for this host to `.doco-cd.yaml`.
 

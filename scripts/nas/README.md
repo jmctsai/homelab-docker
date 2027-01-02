@@ -12,7 +12,7 @@ The NAS is at `10.123.20.99`, set as `NFS_SERVER` and `CIFS_SERVER` in `.env`.
 ## Set up a host or change its options
 
 ```sh
-cd ~/homelab-docker/scripts/nfs
+cd ~/homelab-docker/scripts/nas
 cp .env.template .env   # then fill in CIFS_USERNAME and CIFS_PASSWORD
 ./mount.sh
 ```
