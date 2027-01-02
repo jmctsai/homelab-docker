@@ -70,6 +70,10 @@ env_files:
 name: homepage
 context: default
 working_dir: deployments/homepage
+---
+name: nginx-proxy-manager
+context: default
+working_dir: deployments/nginx-proxy-manager
 
 ---
 # ======================================================================
