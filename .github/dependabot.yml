@@ -60,3 +60,7 @@ updates:
       - dependency-name: linuxserver/sonarr
         update-types:
           - version-update:semver-major
+      # Paperless 3.6 does not support Gotenberg 9. Remove this once its release notes do.
+      - dependency-name: gotenberg/gotenberg
+        update-types:
+          - version-update:semver-major
