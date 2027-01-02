@@ -1,17 +1,18 @@
 # GitOps deployments. Runs only on core, for all managed stacks.
-# Started by hand: docker compose up -d
+# It also deploys itself: change this file in Git, do not start it by hand.
 services:
   doco-cd:
     # Pinned by tag + digest. Update both together.
     image: ghcr.io/kimdre/doco-cd:0.146.0@sha256:f1e08e724653f290d4dc5fd08bcf9dd93bd538993eb1917d86e9331be4b73ad6
-    container_name: doco-cd
+    # No container_name or host ports, so an update can start the new version first.
     restart: unless-stopped
     environment:
       TZ: America/Vancouver
+      SELF_UPDATE_ENABLED: "true"
       # Reads .doco-cd.yaml from the root of this repo. Public, so no Git token.
       POLL_CONFIG: |
         - url: https://github.com/jmctsai/homelab-docker.git
-          reference: main
+          reference: doco-cd-pilot # change to main before merging
           interval: 180
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
