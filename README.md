@@ -86,6 +86,9 @@ For a whole group, `update` and `restart` skip apps that are not running. Name t
 `main`. It reaches other hosts over SSH. To change or update one of these apps, merge a change to its
 `compose.yaml`; do not start it by hand. The `just` commands only cover `services/`.
 
+Images in `deployments/` and `bootstrap/` are pinned to an exact version. Dependabot checks them every week and opens
+a PR for each update. Read the release notes before you merge it.
+
 ## Where app data goes
 
 Keep app data in `/opt/appdata/<app>/` and use that full path in `compose.yaml`. The nightly backup covers that

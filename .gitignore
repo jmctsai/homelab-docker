@@ -73,3 +73,8 @@ Thumbs.db
 !/.doco-cd.yaml
 !/bootstrap/*.sh
 !/bootstrap/poll-config.yaml
+
+# -------------------------
+# Track the Dependabot config
+# -------------------------
+!/.github/dependabot.yml
