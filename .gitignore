@@ -48,13 +48,7 @@
 ./.*
 
 # -------------------------
-# Allow hidden service folders to be tracked
-# -------------------------
-!services/.*/
-!services/.*/**
-
-# -------------------------
-# Allow justfiles at repo root and in services
+# Allow the justfile and its recipes
 # -------------------------
 !justfile
 !just/*

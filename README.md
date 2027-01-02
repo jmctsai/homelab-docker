@@ -1,7 +1,6 @@
 # homelab-docker
 
-Docker Compose files for my homelab, with helper scripts to set up a host, mount the NAS, manage services and
-back up app data.
+Docker Compose files for my homelab, with helper scripts to set up a host, mount the NAS and back up app data.
 
 ## Layout
 
@@ -10,7 +9,7 @@ back up app data.
 | `deployments/<app>/compose.yaml` | Apps deployed by doco-cd |
 | `bootstrap/` | doco-cd itself, and the script that installs it once |
 | `.doco-cd.yaml` | What doco-cd deploys, and to which host |
-| `justfile`, `just/` | Commands for managing services and backups |
+| `justfile`, `just/` | Commands for containers and backups |
 | `scripts/` | Host setup, NAS mounts and backups |
 | `/opt/appdata/<app>/` (on each host) | App data, not in this repo |
 
@@ -45,23 +44,18 @@ Every host also runs the Beszel agent, `deployments/beszel-agent`. The hub is `d
 
 5. Schedule nightly backups: see [scripts/backup](scripts/backup/README.md).
 
-## Manage services
+## Commands
 
 Run `just` in this folder to list every command.
 
 ```sh
 just status              # show running containers
 just status all          # show all containers, including stopped ones
+just logs sonarr         # follow a container's logs
 just prune               # remove every image that no container uses
 just backup              # back up this host now
 just backup-status       # show the next backup, the last result and saved backups
 ```
-
-### Apps outside doco-cd
-
-`just` can also start an app by hand, such as one you are trying out. Put it in `services/<group>/<app>/` and run
-`just up <group> <app>`. `down`, `restart`, `update` and `pull` work the same way, and `just logs <app>` follows the logs.
-Do not use these for an app that doco-cd deploys.
 
 ## Apps deployed by doco-cd
 
@@ -71,6 +65,12 @@ Do not use these for an app that doco-cd deploys.
 
 Images in `deployments/` and `bootstrap/` are pinned to an exact version. Dependabot checks them every week and opens
 a PR for each update. Read the release notes before you merge it.
+
+### Apps outside doco-cd
+
+To run an app by hand and keep it out of Git, put it in `deployments/<app>/` on its host and name the compose file
+`compose.yml`. Git ignores that name, and the nightly backup saves it with its `.env`. Start and stop it in that folder
+with `docker compose up -d` and `docker compose stop`.
 
 ## Where app data goes
 

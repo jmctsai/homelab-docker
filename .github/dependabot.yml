@@ -1,5 +1,5 @@
 # Opens a PR when a pinned image has a new version. Merging it deploys the update,
-# because doco-cd watches main. Apps in services/ are not covered.
+# because doco-cd watches main.
 version: 2
 updates:
   - package-ecosystem: docker-compose
